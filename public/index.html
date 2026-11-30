@@ -1,0 +1,2004 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle Access Admin</title>
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%230f766e'/%3E%3C/svg%3E">
+<script>
+  try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1b1f24; --muted: #667085; --line: #e3e6ea;
+    --accent: #0f766e; --accent-soft: #dcf2ef; --danger: #c0362c; --danger-soft: #fdecea;
+    --chip: #eef1f4; --warn: #9a6700; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+    --radius: 10px; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --on-accent: #fff;
+    --prod: #d92d20; --prod-soft: #fee4e2; --test: #b54708; --test-soft: #fef0c7;
+    --dev: #175cd3; --dev-soft: #d1e9ff; --other: #475467; --other-soft: #eaecf0;
+    --lv-owner: #e9d7fe; --lv-owner-t: #53389e; --lv-write: #d1fadf; --lv-write-t: #05603a;
+    --lv-read: #d1e9ff; --lv-read-t: #1849a9; --lv-other: #eaecf0; --lv-other-t: #344054;
+    color-scheme: light;
+  }
+  /* Dark theme: follows your computer's setting when "Auto" is chosen, otherwise your choice. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1215; --panel: #171b20; --text: #e6e9ed; --muted: #98a2b3; --line: #2a3038;
+      --accent: #2dd4bf; --accent-soft: #0f2f2c; --on-accent: #04201d; --danger: #ff6b5e; --danger-soft: #3a1a17;
+      --chip: #232a31; --warn: #e3b341; --shadow: none;
+      --prod: #ff7a6e; --prod-soft: #4a1d1a; --test: #f5b544; --test-soft: #3d2c0c;
+      --dev: #6cb2ff; --dev-soft: #122a47; --other: #b0b8c4; --other-soft: #2a3038;
+      --lv-owner: #3b2a5c; --lv-owner-t: #d6bbfb; --lv-write: #0f3b28; --lv-write-t: #75e0a7;
+      --lv-read: #13304f; --lv-read-t: #84caff; --lv-other: #2a3038; --lv-other-t: #cdd5df;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+      --bg: #0f1215; --panel: #171b20; --text: #e6e9ed; --muted: #98a2b3; --line: #2a3038;
+      --accent: #2dd4bf; --accent-soft: #0f2f2c; --on-accent: #04201d; --danger: #ff6b5e; --danger-soft: #3a1a17;
+      --chip: #232a31; --warn: #e3b341; --shadow: none;
+      --prod: #ff7a6e; --prod-soft: #4a1d1a; --test: #f5b544; --test-soft: #3d2c0c;
+      --dev: #6cb2ff; --dev-soft: #122a47; --other: #b0b8c4; --other-soft: #2a3038;
+      --lv-owner: #3b2a5c; --lv-owner-t: #d6bbfb; --lv-write: #0f3b28; --lv-write-t: #75e0a7;
+      --lv-read: #13304f; --lv-read-t: #84caff; --lv-other: #2a3038; --lv-other-t: #cdd5df;
+      color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 650; display: flex; align-items: center; gap: 10px; }
+  header h1 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  #conn { color: var(--muted); font-size: 13px; margin-left: auto; flex: 1 1 0; min-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conn-picker { display: flex; align-items: center; gap: 8px; }
+  .conn-picker select { min-width: 170px; font-weight: 600; }
+  .env-badge { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--other-soft); color: var(--other); white-space: nowrap; }
+  .env-badge.env-prod { background: var(--prod-soft); color: var(--prod); }
+  .env-badge.env-test { background: var(--test-soft); color: var(--test); }
+  .env-badge.env-dev { background: var(--dev-soft); color: var(--dev); }
+  .theme-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .theme-toggle button { border: 0; background: var(--panel); color: var(--muted); font: inherit; font-size: 13px; padding: 5px 10px; cursor: pointer; }
+  .theme-toggle button + button { border-left: 1px solid var(--line); }
+  .theme-toggle button.active { background: var(--chip); color: var(--text); font-weight: 600; }
+  /* ----- PROD: impossible to miss ----- */
+  #prodBanner {
+    position: sticky; top: 0; z-index: 60; color: #fff; text-align: center; padding: 10px 16px;
+    font-weight: 800; font-size: 15px; letter-spacing: .06em; text-transform: uppercase;
+    background: repeating-linear-gradient(-45deg, #b42318 0 22px, #8f1b12 22px 44px);
+    box-shadow: 0 2px 10px rgba(120, 20, 10, .35);
+  }
+  #prodBanner .pb-name { background: #fff; color: #b42318; border-radius: 6px; padding: 1px 8px; margin: 0 4px; }
+  #prodBanner .pb-sub { display: block; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: none; opacity: .92; margin-top: 2px; }
+  body.is-prod { background: color-mix(in srgb, var(--bg) 90%, #d92d20); }
+  body.is-prod::after { content: ''; position: fixed; inset: 0; border: 6px solid #d92d20; pointer-events: none; z-index: 2000; }
+  body.is-prod header { background: #b42318; border-bottom-color: #8f1b12; }
+  body.is-prod header h1, body.is-prod #conn, body.is-prod #conn b { color: #fff; }
+  body.is-prod header h1 .dot { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .25); }
+  body.is-prod #envBadge { background: #fff; color: #b42318; font-size: 13px; padding: 4px 12px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .5); }
+  body.is-prod nav { border-bottom: 3px solid #d92d20; }
+  body.is-prod nav button.active { border-bottom-color: #d92d20; color: #d92d20; }
+  body.is-prod button.btn.primary { background: #d92d20; border-color: #d92d20; color: #fff; }
+  body.is-prod dialog { border: 3px solid #d92d20; }
+  body.is-prod dialog::backdrop { background: rgba(110, 10, 0, .5); }
+  body.is-prod .notice.prod { background: #d92d20; color: #fff; font-size: 14px; text-transform: uppercase; letter-spacing: .03em; }
+  .notice { border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; background: var(--chip); }
+  .notice.prod { background: var(--prod-soft); color: var(--prod); font-weight: 600; }
+  .conn-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .conn-item:last-child { border-bottom: 0; }
+  .conn-item .grow { flex: 1; min-width: 0; }
+  .conn-item .mono { overflow-wrap: anywhere; }
+  .test-result { font-size: 13px; margin-top: 6px; }
+  .test-result.ok { color: var(--accent); } .test-result.fail { color: var(--danger); font-weight: 400; }
+  /* ----- Matrix ----- */
+  .mx-summary { color: var(--muted); font-size: 13px; margin: -4px 0 10px; }
+  .mx-summary b { color: var(--text); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .legend .lv { display: inline-block; border-radius: 6px; padding: 2px 8px; font-weight: 600; font-size: 12px; }
+  .matrix-wrap { overflow: auto; max-height: calc(100vh - 290px); min-height: 200px; }
+  .matrix { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
+  .matrix th, .matrix td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 0; }
+  .matrix thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); padding: 10px 12px; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+  .matrix thead th.mx-cl { color: var(--muted); font-weight: 500; }
+  .matrix .mx-user { position: sticky; left: 0; z-index: 1; background: var(--panel); padding: 8px 14px; min-width: 190px; }
+  .matrix thead th.mx-user { z-index: 3; }
+  .matrix td.mx { min-width: 108px; height: 46px; padding: 4px; vertical-align: middle; }
+  .mx-btn { width: 100%; height: 100%; min-height: 38px; border: 0; border-radius: 6px; background: none; font: inherit; color: var(--muted); cursor: pointer; text-align: left; padding: 4px 8px; display: flex; flex-direction: column; justify-content: center; gap: 1px; }
+  .mx-btn:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .mx-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .mx-btn .l { font-weight: 600; font-size: 13px; }
+  .mx-btn .t { font-size: 11px; opacity: .9; }
+  .mx-btn.mx-none { align-items: center; color: var(--muted); opacity: .35; }
+  .lv-owner { background: var(--lv-owner); color: var(--lv-owner-t); }
+  .lv-write { background: var(--lv-write); color: var(--lv-write-t); }
+  .lv-read { background: var(--lv-read); color: var(--lv-read-t); }
+  .lv-other { background: var(--lv-other); color: var(--lv-other-t); }
+  .mx-btn.partial { background-image: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, currentColor 14%, transparent) 7px 9px); }
+  .matrix tbody tr:hover .mx-user { background: var(--chip); }
+  .matrix tbody th { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); }
+  .matrix td.mx-clu { vertical-align: middle; padding: 8px 12px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .src { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .src-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .src-head .grow { flex: 1; }
+  .src ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+  .src details { font-size: 12px; color: var(--muted); }
+  .src summary { cursor: pointer; }
+  .radio-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .radio-list label { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+  .radio-list label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  /* ----- Sign-in ----- */
+  #authScreen { position: fixed; inset: 0; z-index: 3000; background: var(--bg); display: grid; place-items: center; padding: 24px 16px; overflow: auto; }
+  .auth-card { width: min(420px, 100%); padding: 28px 28px 24px; }
+  .auth-card h1 { font-size: 20px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+  .auth-card h1 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .auth-card .desc { color: var(--muted); margin: 0 0 18px; }
+  .auth-card input { width: 100%; }
+  .auth-card .btn.primary { width: 100%; padding: 10px; margin-top: 4px; }
+  .auth-err { color: var(--danger); font-size: 13px; min-height: 18px; margin: 4px 0 8px; }
+  .user-btn { white-space: nowrap; }
+  .role-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .temp-pw { display: flex; gap: 8px; align-items: center; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+  .temp-pw code { font-family: var(--mono); font-size: 14px; flex: 1; word-break: break-all; }
+  #appUsersBody select { padding: 4px 8px; }
+  /* What each app role may do (the server enforces the same rules) */
+  body.role-viewer #btnNewUser, body.role-viewer #btnNewRole, body.role-viewer [data-act],
+  body.role-viewer [data-revoke], body.role-viewer [data-rmmember], body.role-viewer [data-rminherit],
+  body.role-viewer [data-grant] { display: none !important; }
+  body:not(.role-admin) [data-addconn], body:not(.role-admin) [data-edit], body:not(.role-admin) [data-del],
+  body:not(.role-admin) [data-test], body:not(.role-admin) .admin-only { display: none !important; }
+  /* ----- Guide ----- */
+  .guide { padding: 28px 36px 36px; max-width: 920px; margin: 0 auto; line-height: 1.6; font-size: 15px; }
+  .guide h1 { font-size: 26px; margin: 0 0 8px; line-height: 1.25; }
+  .guide h2 { font-size: 20px; margin: 36px 0 10px; padding-top: 18px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+  .guide h3 { font-size: 16px; margin: 22px 0 6px; }
+  .guide p, .guide ul, .guide ol { margin: 0 0 12px; }
+  .guide li { margin-bottom: 4px; }
+  .guide code { font-family: var(--mono); font-size: 13px; background: var(--chip); border-radius: 5px; padding: 1px 5px; }
+  .guide a { color: var(--accent); }
+  .guide-lead { font-size: 16px; color: var(--muted); max-width: 70ch; }
+  .guide-toc { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 18px 0 8px; }
+  .guide-toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 28px; font-size: 14px; }
+  .guide-toc a { text-decoration: none; }
+  .guide-toc a:hover { text-decoration: underline; }
+  .guide-fig { margin: 8px 0 12px; overflow-x: auto; }
+  .guide-fig svg { display: block; min-width: 560px; }
+  .guide-table { overflow-x: auto; margin: 4px 0 16px; border: 1px solid var(--line); border-radius: 10px; }
+  .guide-table table { font-size: 14px; }
+  .guide-table th, .guide-table td { padding: 8px 12px; vertical-align: top; }
+  .guide-table th { text-transform: none; letter-spacing: 0; font-size: 13px; background: var(--bg); color: var(--text); }
+  @media (max-width: 720px) {
+    .guide { padding: 20px 16px; font-size: 14.5px; }
+    nav { overflow-x: auto; gap: 0; scrollbar-width: none; }
+    nav button { flex: none; padding: 12px 10px; }
+    .guide-toc ol { columns: 1; }
+    .guide-table thead { display: table-header-group; }
+    .guide-table tr { display: table-row; padding: 0; }
+    .guide-table th, .guide-table td { display: table-cell; }
+  }
+  .check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  #conn b { color: var(--text); font-weight: 600; }
+  nav { display: flex; gap: 4px; padding: 0 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  nav button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 12px 14px; font: inherit; color: var(--muted); cursor: pointer; }
+  nav button.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  main { max-width: 1200px; margin: 0 auto; padding: 20px 24px 60px; }
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .toolbar .spacer { flex: 1; }
+  input, select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button.btn { font: inherit; border-radius: 8px; padding: 7px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; white-space: nowrap; }
+  button.btn:hover { border-color: var(--muted); }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  button.btn.danger { color: var(--danger); }
+  button.btn.danger.solid { background: var(--danger); border-color: var(--danger); color: #fff; }
+  button.btn.small { padding: 3px 9px; font-size: 13px; }
+  button.btn:disabled { opacity: .5; cursor: not-allowed; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td.actions { text-align: right; white-space: nowrap; }
+  td.actions .btn { margin-left: 4px; }
+  .name { font-weight: 600; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; background: var(--chip); border-radius: 999px; padding: 2px 4px 2px 10px; font-size: 13px; }
+  .chip.noclose { padding-right: 10px; }
+  .chip .db { color: var(--muted); }
+  .chip.admin { background: var(--accent-soft); }
+  .chip button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; width: 20px; height: 20px; border-radius: 50%; }
+  .chip button:hover { background: var(--danger-soft); color: var(--danger); }
+  .empty { padding: 40px; text-align: center; color: var(--muted); }
+  .roles-grid { display: grid; gap: 14px; }
+  .role-card { padding: 16px 18px; }
+  .role-card h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .role-card h3 .sub { font-weight: 400; }
+  .role-card .head { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .role-card .head .spacer { flex: 1; }
+  .section { margin-top: 12px; }
+  .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
+  .privs td { padding: 6px 10px; font-size: 13px; }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .ok { color: var(--accent); font-weight: 600; }
+  .fail { color: var(--danger); font-weight: 600; }
+  dialog { border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--panel); color: var(--text); width: min(620px, calc(100vw - 32px)); box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(10, 14, 18, .45); }
+  dialog form { padding: 20px 22px; }
+  dialog h2 { margin: 0 0 4px; font-size: 17px; }
+  dialog .desc { color: var(--muted); margin: 0 0 16px; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .field label { font-weight: 600; font-size: 13px; }
+  .field .hint { font-size: 12px; color: var(--muted); }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; min-width: 0; }
+  .grants { display: flex; flex-direction: column; gap: 8px; }
+  .grant-row { display: flex; gap: 8px; align-items: center; }
+  .grant-row select, .grant-row input { flex: 1; min-width: 0; }
+  .grant-row .x { flex: none; }
+  .priv-row { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .actions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 4px 12px; margin-top: 8px; }
+  .actions-grid label { font-weight: 400; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  .actions-grid .grp { grid-column: 1 / -1; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-top: 6px; }
+  .dlg-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .pw-wrap { display: flex; gap: 6px; }
+  .pw-wrap input { flex: 1; min-width: 0; font-family: var(--mono); }
+  .warnbox { background: var(--danger-soft); color: var(--danger); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+  #toasts { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 1000; }
+  .toast { background: var(--text); color: var(--bg); padding: 10px 14px; border-radius: 8px; max-width: 420px; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+  .toast.err { background: var(--danger); color: #fff; }
+  @media (max-width: 720px) {
+    header, nav, main { padding-left: 16px; padding-right: 16px; }
+    #conn { margin-left: 0; width: 100%; order: 3; flex: none; text-align: left; white-space: normal; }
+    .conn-picker { width: 100%; }
+    .conn-picker select { flex: 1; min-width: 0; }
+    thead { display: none; }
+    tr { display: block; border-bottom: 1px solid var(--line); padding: 8px 0; }
+    td { display: block; border: 0; padding: 4px 14px; }
+    td.actions { text-align: left; }
+    td.actions .btn { margin: 4px 4px 0 0; }
+    .row { flex-direction: column; }
+    /* The matrix stays a table that scrolls sideways */
+    .matrix thead { display: table-header-group; }
+    .matrix tr { display: table-row; padding: 0; }
+    .matrix th, .matrix td { display: table-cell; }
+    .matrix .mx-user { min-width: 130px; padding: 8px 10px; }
+    .matrix td.mx { min-width: 84px; }
+    .matrix-wrap { max-height: 70vh; }
+  }
+  /* ----- Oracle additions ----- */
+  .st { font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .st.st-locked { background: var(--danger-soft); color: var(--danger); }
+  .st.st-expired { background: var(--test-soft); color: var(--test); }
+  .st.st-muted { background: var(--chip); color: var(--muted); }
+  .chip.role { background: var(--accent-soft); }
+  .chip.sys { background: var(--lv-owner); color: var(--lv-owner-t); }
+  .chip.sys .db, .chip.sys button { color: inherit; }
+  .chip.pub { background: var(--test-soft); }
+  .chip .tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  .chip.more { padding-right: 10px; cursor: pointer; border: 0; font: inherit; font-size: 13px; color: var(--accent); }
+  .gr { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .gr .grant-row > select[data-kind] { flex: 0 0 170px; }
+  .gr-fields { display: flex; gap: 8px; flex: 1; min-width: 0; align-items: center; flex-wrap: wrap; }
+  .gr-fields > select, .gr-fields > input { flex: 1 1 140px; min-width: 0; }
+  .gr-fields .check { flex: none; }
+  .gr-extra { margin-top: 8px; }
+  .gr-extra .actions-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); margin-top: 6px; }
+  .via { color: var(--muted); font-size: 12px; }
+  .src li { margin-bottom: 4px; }
+  .src li .btn { margin-left: 6px; }
+  .opt-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .matrix tr.pub-row th, .matrix tr.pub-row td { background: color-mix(in srgb, var(--test-soft) 45%, var(--panel)); }
+  .warn-txt { color: var(--warn); }
+  body.role-viewer [data-rv], body.role-viewer #btnNewRole { display: none !important; }
+  @media (max-width: 720px) { .gr .grant-row { flex-wrap: wrap; } .gr .grant-row > select[data-kind] { flex: 1 1 100%; } }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot"></span>Oracle Access Admin</h1>
+  <div class="conn-picker">
+    <span class="env-badge" id="envBadge" hidden></span>
+    <select id="connSelect" aria-label="Connection"></select>
+    <button class="btn small" id="btnConnections">Connections</button>
+  </div>
+  <div id="conn"></div>
+  <div class="theme-toggle" role="group" aria-label="Theme">
+    <button data-theme-set="auto" title="Follow your computer's setting">Auto</button><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button>
+  </div>
+  <button class="btn small user-btn" id="btnUser" hidden></button>
+</header>
+<div id="prodBanner" role="alert" hidden></div>
+<nav>
+  <button data-view="users" class="active">Users</button>
+  <button data-view="roles">Roles</button>
+  <button data-view="matrix">Matrix</button>
+  <button data-view="audit">Audit log</button>
+  <button data-view="guide">Guide</button>
+</nav>
+<main>
+  <section id="view-noconn" hidden>
+    <div class="card empty">
+      <h2 style="margin:0 0 6px;color:var(--text);font-size:18px">No connection yet</h2>
+      <p style="margin:0 0 16px">Add your first Oracle database, for example test or prod.</p>
+      <button class="btn primary" data-addconn>+ Add connection</button>
+      <p style="margin:14px 0 0"><button type="button" class="btn" data-goto="guide">Read the guide on how access works</button></p>
+    </div>
+  </section>
+  <section id="view-users">
+    <div class="toolbar">
+      <input id="userSearch" type="search" placeholder="Search users, roles or objects…" style="min-width:240px">
+      <select id="userStatus" aria-label="Status">
+        <option value="">All statuses</option><option value="open">Open</option><option value="locked">Locked</option><option value="expired">Expired</option>
+      </select>
+      <label class="check"><input type="checkbox" id="userShowOracle"> Show Oracle's own accounts</label>
+      <span class="spacer"></span>
+      <button class="btn" data-refresh>Refresh</button>
+      <button class="btn primary" id="btnNewUser">+ New user</button>
+    </div>
+    <div class="card"><table>
+      <thead><tr><th style="width:22%">User</th><th>Granted directly (roles · system privileges · object privileges)</th><th style="width:1%"></th></tr></thead>
+      <tbody id="usersBody"><tr><td colspan="3" class="empty">Loading…</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section id="view-roles" hidden>
+    <div class="toolbar">
+      <input id="roleSearch" type="search" placeholder="Search roles or members…" style="min-width:240px">
+      <label class="check"><input type="checkbox" id="roleShowOracle"> Show Oracle's own roles</label>
+      <span class="spacer"></span>
+      <button class="btn" data-refresh>Refresh</button>
+      <button class="btn primary" id="btnNewRole">+ New role</button>
+    </div>
+    <p class="sub" style="margin:-4px 0 14px">Roles work as groups: give the role its privileges once, then grant the role to users or to other roles.</p>
+    <div id="rolesList" class="roles-grid"><div class="card empty">Loading…</div></div>
+  </section>
+
+  <section id="view-matrix" hidden>
+    <div class="toolbar">
+      <input id="mxSearch" type="search" placeholder="Search users or roles…" style="min-width:220px">
+      <select id="mxFilter" aria-label="Show">
+        <option value="">All users</option>
+        <option value="write">Write access or more</option>
+        <option value="useradmin">Can grant access</option>
+        <option value="system">Has system power</option>
+        <option value="none">No access at all</option>
+      </select>
+      <select id="mxDb" aria-label="Schema"><option value="">All schemas</option></select>
+      <label class="check"><input type="checkbox" id="mxHideEmpty" checked> Hide empty schemas</label>
+      <label class="check"><input type="checkbox" id="mxShowOracle"> Oracle's own accounts</label>
+      <span class="spacer"></span>
+      <button class="btn" data-refresh>Refresh</button>
+      <button class="btn primary" id="btnExport">Export to Excel</button>
+    </div>
+    <div class="mx-summary" id="mxSummary"></div>
+    <div class="legend">
+      <span class="lv lv-owner">Owner</span>
+      <span class="lv lv-write">Write</span>
+      <span class="lv lv-read">Read</span>
+      <span class="lv lv-other">Other</span>
+      <span class="lv lv-write partial" style="background-image:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,currentColor 14%,transparent) 7px 9px)">Striped = some objects only</span>
+      <span>+DDL: can create, change or drop objects</span>
+      <span>+access: can grant access to others</span>
+      <span>Click a cell to see where the access comes from.</span>
+    </div>
+    <div class="card matrix-wrap" id="mxWrap"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section id="view-audit" hidden>
+    <div class="toolbar">
+      <input id="auditSearch" type="search" placeholder="Filter log…" style="min-width:240px">
+      <label class="check"><input type="checkbox" id="auditOnlyThis" checked> This connection only</label>
+      <span class="spacer"></span>
+      <span class="sub" id="auditFile"></span>
+      <button class="btn" data-refresh>Refresh</button>
+    </div>
+    <div class="card"><table>
+      <thead><tr><th style="width:170px">Time</th><th>Connection</th><th>Event</th><th>Target</th><th>Details</th><th>Performed by</th></tr></thead>
+      <tbody id="auditBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+    </table></div>
+  </section>
+<!-- GUIDE START -->
+  <section id="view-guide" hidden>
+    <article class="card guide">
+      <h1>How access works in Oracle</h1>
+      <p class="guide-lead">In Oracle a user gets access through privileges. They can be granted directly or through roles, and every account also gets what is granted to PUBLIC. A user is also a schema: everything the user creates belongs to it.</p>
+      <div class="guide-toc" role="navigation" aria-label="Contents"><div class="section-title">Contents</div><ol>
+        <li><a href="#g-overview">Overview</a></li><li><a href="#g-users-and-schemas">Users and schemas</a></li>
+        <li><a href="#g-three-kinds">Three kinds of privileges</a></li><li><a href="#g-roles">Roles</a></li>
+        <li><a href="#g-adds-up">How access adds up</a></li><li><a href="#g-pitfalls">Pitfalls and good habits</a></li>
+        <li><a href="#g-app-account">The app's own account</a></li><li><a href="#g-how-to">How to do it in Access Admin</a></li>
+        <li><a href="#g-troubleshooting">Troubleshooting</a></li><li><a href="#g-sources">Sources</a></li></ol></div>
+
+      <h2 id="g-overview">Overview</h2>
+      <figure class="guide-fig"><svg viewBox='0 0 760 370' role='img' aria-label='A user gets access from roles, direct grants and PUBLIC' font-size='13' style='width:100%;height:auto;max-width:760px'><defs><marker id='ov-arrow' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='var(--muted)'/></marker></defs>
+        <text x='24' y='32' font-size='15' font-weight='600' fill='var(--text)'>Access comes from roles, direct grants and PUBLIC</text>
+        <text x='24' y='52' font-size='11.5' fill='var(--muted)'>Example: ANNA has one role, one direct grant and gets what PUBLIC has</text>
+        <text x='24' y='76' font-size='11.5' font-weight='600' fill='var(--muted)'>User</text><text x='256' y='76' font-size='11.5' font-weight='600' fill='var(--muted)'>Granted to ANNA</text><text x='552' y='76' font-size='11.5' font-weight='600' fill='var(--muted)'>Schemas and result</text>
+        <g fill='none' stroke='var(--muted)' stroke-width='1.25'><path d='M200 180H228V110H254' marker-end='url(#ov-arrow)'/><path d='M200 180H254' marker-end='url(#ov-arrow)'/><path d='M228 180V250H254' marker-end='url(#ov-arrow)'/><path d='M476 110H550' marker-end='url(#ov-arrow)'/><path d='M476 180H550' marker-end='url(#ov-arrow)'/><path d='M476 250H500V125H550' marker-end='url(#ov-arrow)'/></g>
+        <g><rect x='24' y='144' width='176' height='72' rx='8' fill='var(--accent)' fill-opacity='0.12' stroke='var(--accent)' stroke-width='2'/><text x='40' y='168' font-weight='600' fill='var(--text)'>ANNA</text><text x='40' y='186' font-size='11.5' fill='var(--text)'>CREATE SESSION</text><text x='40' y='202' font-size='11.5' fill='var(--muted)'>may sign in</text></g>
+        <g><rect x='256' y='84' width='220' height='52' rx='8' fill='none' stroke='var(--muted)' stroke-width='1.25'/><text x='272' y='106' font-weight='600' fill='var(--text)'>role HR_READER</text><text x='272' y='124' font-size='11.5' fill='var(--muted)'>SELECT on HR tables</text></g>
+        <g><rect x='256' y='154' width='220' height='52' rx='8' fill='none' stroke='var(--muted)' stroke-width='1.25'/><text x='272' y='176' font-weight='600' fill='var(--text)'>direct grant</text><text x='272' y='194' font-size='11.5' fill='var(--muted)'>SELECT, INSERT on SALES.ORDERS</text></g>
+        <g><rect x='256' y='224' width='220' height='52' rx='8' fill='none' stroke='var(--muted)' stroke-width='1.25' stroke-dasharray='4 4'/><text x='272' y='246' font-weight='600' fill='var(--text)'>PUBLIC</text><text x='272' y='264' font-size='11.5' fill='var(--muted)'>SELECT on HR.JOBS (everyone)</text></g>
+        <g><rect x='552' y='84' width='184' height='52' rx='8' fill='none' stroke='var(--muted)' stroke-width='1.25'/><text x='568' y='106' font-weight='600' fill='var(--text)'>HR</text><text x='568' y='124' font-size='11.5' fill='var(--muted)'>Read</text></g>
+        <g><rect x='552' y='154' width='184' height='52' rx='8' fill='none' stroke='var(--muted)' stroke-width='1.25'/><text x='568' y='176' font-weight='600' fill='var(--text)'>SALES</text><text x='568' y='194' font-size='11.5' fill='var(--muted)'>Write, ORDERS only</text></g>
+        <g><rect x='552' y='224' width='184' height='52' rx='8' fill='none' stroke='var(--muted)' stroke-width='1.25' stroke-dasharray='4 4'/><text x='568' y='246' font-weight='600' fill='var(--muted)'>FINANCE</text><text x='568' y='264' font-size='11.5' fill='var(--muted)'>Nothing granted, no access</text></g>
+        <text x='24' y='320' font-size='11.5' fill='var(--muted)'>Without CREATE SESSION the user cannot sign in at all, whatever else it has.</text>
+        <text x='24' y='340' font-size='11.5' fill='var(--muted)'>A schema the user owns (here none) always gives full access to its own objects.</text></svg></figure>
+      <p>Access Admin adds all of this up per user and schema in the Matrix tab. Click a cell to see exactly which grant or role gives the access, and remove it from there.</p>
+
+      <h2 id="g-users-and-schemas">Users and schemas</h2>
+      <ul>
+        <li><strong>A user and a schema are the same thing.</strong> When you create the user <code>HR</code>, Oracle also creates an empty schema <code>HR</code>. Tables the user creates end up there, and the user owns them.</li>
+        <li><strong>The owner can do anything with its own objects</strong> and can grant others access to them. In the matrix this shows as Owner.</li>
+        <li><strong>Application schemas</strong> are often users nobody signs in as. Lock them (<code>ACCOUNT LOCK</code>) and let the application use its own account with only the privileges it needs.</li>
+        <li><strong>Names are stored in upper case.</strong> <code>anna</code> becomes <code>ANNA</code>. Access Admin only creates plain names, but it handles existing objects with mixed case or spaces.</li>
+        <li><strong>Signing in needs <code>CREATE SESSION</code>.</strong> Without it the user gets ORA-01045 even with the right password.</li>
+        <li><strong>Account status:</strong> OPEN, LOCKED (cannot sign in), EXPIRED (must change the password at sign-in) or combinations. Profiles decide password rules, for example how many failed attempts lock the account.</li>
+        <li><strong>Multitenant (CDB/PDB):</strong> connect Access Admin to the PDB's service, and each PDB becomes a connection of its own. Users created in the root are common users and must start with <code>C##</code>.</li>
+        <li><strong>Oracle's own accounts</strong> (SYS, SYSTEM, DBSNMP …) are marked as Oracle-maintained. They are hidden by default. Leave them alone.</li>
+      </ul>
+
+      <h2 id="g-three-kinds">Three kinds of privileges</h2>
+      <div class="guide-table"><table>
+        <thead><tr><th>Kind</th><th>Applies to</th><th>Examples</th><th>In the matrix</th></tr></thead>
+        <tbody>
+          <tr><td>Object privilege</td><td>One table, view, procedure …</td><td><code>GRANT SELECT ON HR.EMPLOYEES TO ANNA</code></td><td>The schema's cell, striped if only some objects</td></tr>
+          <tr><td>System privilege</td><td>The whole database</td><td><code>CREATE SESSION</code>, <code>CREATE TABLE</code>, <code>SELECT ANY TABLE</code>, <code>ALTER SYSTEM</code></td><td>ANY privileges in every schema, the rest in the System column</td></tr>
+          <tr><td>Schema privilege (23ai and later)</td><td>Everything in one schema, including objects created later</td><td><code>GRANT SELECT ANY TABLE ON SCHEMA HR TO ANNA</code></td><td>The whole schema's cell</td></tr>
+        </tbody></table></div>
+      <ul>
+        <li><strong>Object privileges are per object.</strong> Before 23ai there is no "all tables in a schema" grant. Access Admin's "*" option grants on every table and view that exists now, but tables created later are not covered.</li>
+        <li><strong>ANY privileges apply to every schema</strong> except Oracle's dictionary. <code>SELECT ANY TABLE</code> means all data in every application in the database. Prefer object or schema privileges.</li>
+        <li><strong>WITH GRANT OPTION</strong> (objects) and <strong>WITH ADMIN OPTION</strong> (system privileges and roles) let the holder pass the privilege on to others. Shown as "+access" in the matrix.</li>
+      </ul>
+
+      <h2 id="g-roles">Roles</h2>
+      <p>A role bundles privileges under one name, so you can give the same access to many users at once. Change the role and the access changes for everyone who has it.</p>
+      <ul>
+        <li><strong>Roles can contain roles,</strong> at several levels. The matrix follows the whole chain and shows it as "via ROLE_A → ROLE_B".</li>
+        <li><strong>Default roles</strong> are switched on at sign-in. A role that is not a default role, or that has a password, must be enabled with <code>SET ROLE</code> first. New roles are default roles. Access Admin marks the others with "not default".</li>
+        <li><strong>PUBLIC</strong> is a group every account is in. Whatever is granted to PUBLIC, every user gets. The matrix has a row for PUBLIC at the bottom.</li>
+        <li><strong>Roles do not count inside stored code and views.</strong> If a user creates a view or definer's rights procedure on another schema's table, it needs a direct grant, not one through a role.</li>
+      </ul>
+      <p>Oracle's own roles you will meet most often:</p>
+      <div class="guide-table"><table>
+        <thead><tr><th>Role</th><th>Gives</th><th>Comment</th></tr></thead>
+        <tbody>
+          <tr><td>CONNECT</td><td>CREATE SESSION</td><td>Just sign-in nowadays</td></tr>
+          <tr><td>RESOURCE</td><td>Create tables, procedures, sequences, types … in the own schema</td><td>For schema owners and developers. Does not give quota on a tablespace</td></tr>
+          <tr><td>DB_DEVELOPER_ROLE</td><td>What a developer usually needs in the own schema</td><td>23ai and later. Replaces CONNECT + RESOURCE for developers</td></tr>
+          <tr><td>SELECT_CATALOG_ROLE</td><td>Read the data dictionary (DBA_ views)</td><td>Enough for a read-only Access Admin connection</td></tr>
+          <tr><td>DBA</td><td>Nearly every system privilege, with admin option</td><td>Full control of the database. Owner in every schema in the matrix</td></tr>
+        </tbody></table></div>
+
+      <h2 id="g-adds-up">How access adds up</h2>
+      <p>A user's access is the sum of everything granted directly, through every role at every level, and to PUBLIC. Nothing can take away access that something else gives, because Oracle has no rule for denying.</p>
+      <div class="guide-table"><table>
+        <thead><tr><th>Level in the matrix</th><th>Means</th><th>Typical cause</th></tr></thead>
+        <tbody>
+          <tr><td>Owner</td><td>Read, write, change structure and grant access</td><td>Owns the schema, or the DBA role</td></tr>
+          <tr><td>Write</td><td>Read and change data</td><td>SELECT + INSERT/UPDATE/DELETE, or the same ANY privileges</td></tr>
+          <tr><td>Read</td><td>Read data</td><td>SELECT or READ, or SELECT ANY TABLE</td></tr>
+          <tr><td>Other</td><td>Something, but not reading data</td><td>EXECUTE on a procedure, or GRANT ANY … alone</td></tr>
+          <tr><td>Striped</td><td>Only some objects in the schema</td><td>Object privileges on single tables</td></tr>
+          <tr><td>+DDL</td><td>Can create, change or drop objects in the schema</td><td>CREATE/ALTER/DROP ANY TABLE …</td></tr>
+          <tr><td>+access</td><td>Can grant access to others</td><td>WITH GRANT OPTION, GRANT ANY OBJECT PRIVILEGE …</td></tr>
+          <tr><td>System: Full</td><td>Can give itself any privilege</td><td>GRANT ANY PRIVILEGE, GRANT ANY ROLE, ALTER USER, BECOME USER</td></tr>
+          <tr><td>System: Admin / Monitor</td><td>Administers the database / reads its dictionary</td><td>ALTER SYSTEM, CREATE USER … / SELECT ANY DICTIONARY</td></tr>
+        </tbody></table></div>
+      <ul>
+        <li><strong>To reduce access, remove what gives it.</strong> Click the cell to see which grants and roles those are.</li>
+        <li><strong>Changes take effect immediately</strong> for object and system privileges. A role granted or removed takes effect at the user's next sign-in (or SET ROLE).</li>
+        <li><strong>DDL commits by itself.</strong> Every GRANT, REVOKE, CREATE and DROP is final as soon as it runs; there is no rollback. If a change with many statements fails halfway, the earlier statements stay, and the audit log shows exactly which ones ran.</li>
+      </ul>
+
+      <h2 id="g-pitfalls">Pitfalls and good habits</h2>
+      <p>Several privileges give full power in practice, because whoever has them can give themselves more:</p>
+      <div class="guide-table"><table>
+        <thead><tr><th>Privilege</th><th>Why it is dangerous</th></tr></thead>
+        <tbody>
+          <tr><td>DBA, GRANT ANY PRIVILEGE, GRANT ANY ROLE</td><td>Can grant itself anything, including DBA</td></tr>
+          <tr><td>ALTER USER, BECOME USER</td><td>Can change another user's password or act as them</td></tr>
+          <tr><td>GRANT ANY OBJECT PRIVILEGE, GRANT ANY SCHEMA</td><td>Can give itself access to all data in all schemas</td></tr>
+          <tr><td>CREATE ANY PROCEDURE, CREATE ANY TRIGGER</td><td>Can put code in another schema that runs with that schema's privileges</td></tr>
+          <tr><td>EXECUTE ANY PROCEDURE</td><td>Can run any procedure, including ones that change data</td></tr>
+          <tr><td>Anything granted to PUBLIC</td><td>Every account gets it, including ones created later</td></tr>
+        </tbody></table></div>
+      <p>Good habits:</p>
+      <ol>
+        <li><strong>Grant the least access possible.</strong> Object privileges, or a schema privilege on 23ai, instead of ANY privileges.</li>
+        <li><strong>One account per application and environment,</strong> with only the role the application needs. Lock the schema owners.</li>
+        <li><strong>Personal accounts for people,</strong> no shared accounts. Then the audit log, and Oracle's own audit, shows who did what.</li>
+        <li><strong>Use roles as groups</strong> (e.g. <code>HR_READER</code>, <code>SALES_APP</code>) instead of granting object privileges user by user.</li>
+        <li><strong>Check the PUBLIC row in the matrix.</strong> Grants to PUBLIC on application tables are usually a mistake.</li>
+        <li><strong>Be careful with DROP USER … CASCADE.</strong> It deletes the whole schema with all its tables and data.</li>
+        <li><strong>Do an access review regularly.</strong> Export the Excel report and have the owners confirm that the access is right.</li>
+      </ol>
+
+      <h2 id="g-app-account">The app's own account</h2>
+      <p>Access Admin signs in to Oracle with an account of its own. Create it with <code>sql/create-admin-account.sql</code> in the repository. For changing users and grants it needs:</p>
+      <ul>
+        <li><code>CREATE SESSION</code> and <code>SELECT_CATALOG_ROLE</code> (to read the DBA_ views)</li>
+        <li><code>CREATE USER</code>, <code>ALTER USER</code>, <code>DROP USER</code>, <code>CREATE ROLE</code>, <code>DROP ANY ROLE</code></li>
+        <li><code>GRANT ANY ROLE</code>, <code>GRANT ANY PRIVILEGE</code>, <code>GRANT ANY OBJECT PRIVILEGE</code></li>
+      </ul>
+      <p>That is in practice full control, just like a DBA. Treat <code>connections.json</code> as a secret. If you only want the matrix and the report, give the account <code>CREATE SESSION</code> and <code>SELECT_CATALOG_ROLE</code> only: the app then works read only and says so in the header.</p>
+
+      <h2 id="g-how-to">How to do it in Access Admin</h2>
+      <p>Choose the right connection in the menu at the top before you start. Prod is marked in red.</p>
+      <h3>A new colleague who needs to read a schema</h3>
+      <ol>
+        <li>Users → New user. Enter the name, click Generate and then Copy for the password. Keep "Can sign in" ticked, and tick "Must change the password".</li>
+        <li>Under Access, choose Role and a reading role, for example <code>HR_READER</code>. Or choose Object privilege, the schema, <code>*</code> and Read only.</li>
+        <li>Send the password securely.</li>
+      </ol>
+      <h3>An account for an application</h3>
+      <ol>
+        <li>Roles → New role, e.g. <code>ORDERAPP_RW</code>, with Object privilege → SALES → <code>*</code> → Read + write.</li>
+        <li>Users → New user <code>ORDERAPP</code> with "Can sign in" and the role <code>ORDERAPP_RW</code>.</li>
+        <li>On 23ai, use a schema privilege instead, so new tables are covered automatically.</li>
+      </ol>
+      <h3>Remove access</h3>
+      <ul>
+        <li><strong>One grant or role:</strong> click × on it in the Users or Roles tab, or click the cell in the Matrix and remove it there. You are asked whether you are sure.</li>
+        <li><strong>Someone who leaves:</strong> Lock the account first. Delete it when you know nothing depends on it. A user that owns objects can only be deleted with CASCADE, which deletes the objects too.</li>
+      </ul>
+      <h3>Find out who has access to something</h3>
+      <ol>
+        <li>Open Matrix and choose the schema in the filter, or choose Write access or more.</li>
+        <li>Click a cell to see exactly which grant or role gives the access, and through which chain of roles.</li>
+      </ol>
+      <h3>Access review</h3>
+      <ol>
+        <li>Matrix → Export to Excel → All connections.</li>
+        <li>The Overview sheet gives the key figures per connection. The Details sheet can be filtered by user, schema or role.</li>
+      </ol>
+
+      <h2 id="g-troubleshooting">Troubleshooting</h2>
+      <div class="guide-table"><table>
+        <thead><tr><th>Message</th><th>Common cause</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>ORA-01017 invalid credential</td><td>Wrong username or password</td><td>Change the password in the Users tab. For the app itself: Connections → Edit</td></tr>
+          <tr><td>ORA-01045 lacks CREATE SESSION</td><td>The user may not sign in</td><td>Grant the system privilege CREATE SESSION (or the role CONNECT)</td></tr>
+          <tr><td>ORA-28000 account is locked</td><td>Locked by hand or after too many failed attempts</td><td>Users → Unlock</td></tr>
+          <tr><td>ORA-28001 password has expired</td><td>Expired by the profile or by PASSWORD EXPIRE</td><td>Set a new password, or let the user change it at sign-in</td></tr>
+          <tr><td>ORA-00942 table or view does not exist</td><td>Often: the table exists but the user has no privilege on it</td><td>Click the schema's cell in the Matrix. Grant e.g. SELECT on the table</td></tr>
+          <tr><td>ORA-01031 insufficient privileges</td><td>The user, or Access Admin's own account, lacks a privilege</td><td>Check the header: it lists privileges the app's account is missing</td></tr>
+          <tr><td>ORA-01950 no privileges on tablespace</td><td>The user creates a table but has no quota</td><td>Create users with "Unlimited quota", or give quota with ALTER USER</td></tr>
+          <tr><td>ORA-01922 CASCADE must be specified</td><td>The user owns objects</td><td>Tick CASCADE when deleting, if the objects really should go</td></tr>
+          <tr><td>ORA-01940 cannot drop a user that is currently connected</td><td>The user has open sessions</td><td>Lock the account, end the sessions, then delete</td></tr>
+          <tr><td>ORA-28003 password verification failed</td><td>The profile's password rules</td><td>Use Generate, or a longer password with digits and special characters</td></tr>
+          <tr><td>ORA-65096 invalid common user or role name</td><td>Connected to the CDB root</td><td>Connect to the PDB's service instead, or start the name with C##</td></tr>
+        </tbody></table></div>
+
+      <h2 id="g-sources">Sources</h2>
+      <ul>
+        <li><a target="_blank" rel="noopener" href="https://docs.oracle.com/en/database/oracle/oracle-database/23/sqlrf/GRANT.html">GRANT</a>, Oracle Database SQL Language Reference</li>
+        <li><a target="_blank" rel="noopener" href="https://docs.oracle.com/en/database/oracle/oracle-database/23/dbseg/index.html">Database Security Guide</a> (users, privileges and roles)</li>
+        <li><a target="_blank" rel="noopener" href="https://docs.oracle.com/en/database/oracle/oracle-database/23/refrn/DBA_SCHEMA_PRIVS.html">DBA_SCHEMA_PRIVS</a>, Oracle Database Reference</li>
+        <li><a target="_blank" rel="noopener" href="https://oracle-base.com/articles/23c/schema-privileges-23c">Schema privileges in 23ai</a>, ORACLE-BASE</li>
+      </ul>
+    </article>
+  </section>
+  <!-- GUIDE END -->
+</main>
+
+<!-- New user -->
+<dialog id="dlgNewUser" style="width:min(720px, calc(100vw - 32px))"><form method="dialog">
+  <h2>New user</h2>
+  <p class="desc">Creates a user (and with it an empty schema of the same name) and grants access right away.</p>
+  <div class="field"><label>Username</label><input name="name" required autocomplete="off" placeholder="e.g. ANNA">
+    <span class="hint">Letters, digits, _ $ #. Stored in upper case.</span></div>
+  <div class="field"><label>Password</label>
+    <div class="pw-wrap"><input name="password" type="text" required minlength="8" autocomplete="new-password">
+    <button type="button" class="btn" data-gen>Generate</button><button type="button" class="btn" data-copy>Copy</button></div></div>
+  <div class="row">
+    <div class="field"><label>Default tablespace</label><select name="tablespace"></select>
+      <span class="hint">Where the user's own tables go, if they create any.</span></div>
+    <div class="field"><label>Profile</label><select name="profile"></select>
+      <span class="hint">Password rules and limits.</span></div>
+  </div>
+  <div class="opt-row">
+    <label class="check"><input type="checkbox" name="createSession" checked> Can sign in (CREATE SESSION)</label>
+    <label class="check"><input type="checkbox" name="quota"> Unlimited quota on the default tablespace (needed to create own tables)</label>
+    <label class="check"><input type="checkbox" name="expire"> Must change the password at the first sign-in (PASSWORD EXPIRE)</label>
+  </div>
+  <div class="field"><label>Access</label>
+    <div class="grants" data-grants></div>
+    <div><button type="button" class="btn small" data-addgrant>+ Add access</button></div>
+  </div>
+  <div class="dlg-footer"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Create user</button></div>
+</form></dialog>
+
+<!-- Grant access -->
+<dialog id="dlgGrant" style="width:min(720px, calc(100vw - 32px))"><form method="dialog">
+  <h2>Grant access</h2>
+  <p class="desc" data-desc></p>
+  <div class="grants" data-grants></div>
+  <div style="margin:8px 0 14px"><button type="button" class="btn small" data-addgrant>+ Another one</button></div>
+  <div class="dlg-footer"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Grant access</button></div>
+</form></dialog>
+
+<!-- Change password -->
+<dialog id="dlgPassword"><form method="dialog">
+  <h2>Change password</h2>
+  <p class="desc" data-desc></p>
+  <div class="field"><label>New password</label>
+    <div class="pw-wrap"><input name="password" type="text" required minlength="8" autocomplete="new-password">
+    <button type="button" class="btn" data-gen>Generate</button><button type="button" class="btn" data-copy>Copy</button></div>
+  </div>
+  <div class="opt-row"><label class="check"><input type="checkbox" name="expire"> Must change it at the next sign-in (PASSWORD EXPIRE)</label></div>
+  <div class="dlg-footer"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Save</button></div>
+</form></dialog>
+
+<!-- Confirm deletion -->
+<dialog id="dlgConfirm"><form method="dialog">
+  <h2 data-title></h2>
+  <div class="warnbox" data-desc></div>
+  <div class="opt-row" data-optwrap hidden><label class="check"><input type="checkbox" data-opt> <span data-optlabel></span></label>
+    <div class="sub" data-optwarn style="color:var(--danger)" hidden></div></div>
+  <div class="field"><label data-label></label><input name="confirm" autocomplete="off"></div>
+  <div class="dlg-footer"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn danger solid" value="ok" data-okbtn disabled>Delete</button></div>
+</form></dialog>
+
+<!-- New role -->
+<dialog id="dlgRole" style="width:min(720px, calc(100vw - 32px))"><form method="dialog">
+  <h2>New role</h2>
+  <p class="desc">A role bundles privileges. Then grant the role to users.</p>
+  <div class="field"><label>Role name</label><input name="name" autocomplete="off" placeholder="e.g. HR_READER">
+    <span class="hint">Letters, digits, _ $ #. Stored in upper case.</span></div>
+  <div class="field"><label>Privileges and roles it gets</label>
+    <div class="grants" data-grants></div>
+    <div><button type="button" class="btn small" data-addgrant>+ Add</button></div>
+  </div>
+  <div class="dlg-footer"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Create role</button></div>
+</form></dialog>
+
+<!-- Add member -->
+<dialog id="dlgMember"><form method="dialog">
+  <h2>Add member</h2>
+  <p class="desc" data-desc></p>
+  <div class="field"><label>User or role</label><select name="grantee" required></select></div>
+  <div class="opt-row"><label class="check"><input type="checkbox" name="admin"> With admin option (may grant the role to others)</label></div>
+  <div class="dlg-footer"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Add</button></div>
+</form></dialog>
+
+<!-- Yes/no confirmation -->
+<dialog id="dlgAsk"><form method="dialog">
+  <h2 data-title></h2>
+  <p class="desc" data-desc style="color:var(--text)"></p>
+  <div class="notice" data-extra hidden></div>
+  <div class="dlg-footer"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn danger solid" value="ok" data-okbtn>Delete</button></div>
+</form></dialog>
+
+<!-- List of connections -->
+<dialog id="dlgConnections" data-noprod><form method="dialog">
+  <h2>Connections</h2>
+  <p class="desc">Databases you can switch between. Passwords are stored only in <span class="mono">connections.json</span> on the server and are never sent to the browser.</p>
+  <div data-list></div>
+  <div class="dlg-footer" style="justify-content:space-between">
+    <button type="button" class="btn" data-addconn>+ New connection</button>
+    <button class="btn primary" value="cancel" formnovalidate>Close</button>
+  </div>
+</form></dialog>
+
+<!-- New/edit connection -->
+<dialog id="dlgConnEdit" data-noprod><form method="dialog">
+  <h2 data-title>New connection</h2>
+  <div class="row">
+    <div class="field"><label>Name</label><input name="name" required autocomplete="off" placeholder="e.g. Prod HR"></div>
+    <div class="field"><label>Environment</label>
+      <select name="env">
+        <option value="prod">Prod</option><option value="test">Test</option><option value="dev">Dev</option><option value="other" selected>Other</option>
+      </select>
+      <span class="hint">Prod is marked in red throughout the app.</span></div>
+  </div>
+  <div class="field"><label>Connect string</label>
+    <input name="connectString" required autocomplete="off" spellcheck="false" class="mono" placeholder="dbhost.example.com:1521/HRPDB">
+    <span class="hint">Easy Connect (host:port/service) or a full descriptor. With multitenant, use the PDB's service, not the root.</span></div>
+  <div class="row">
+    <div class="field"><label>Username</label><input name="user" required autocomplete="off" spellcheck="false" class="mono" placeholder="ACCESS_ADMIN"></div>
+    <div class="field"><label>Password</label><input name="password" type="password" autocomplete="new-password" data-pw></div>
+  </div>
+  <div class="field">
+    <span class="hint">The account needs the privileges in <span class="mono">sql/create-admin-account.sql</span>. With only SELECT_CATALOG_ROLE the app can read but not change anything.</span>
+    <div style="margin-top:6px"><button type="button" class="btn small" data-test>Test connection</button></div>
+    <div class="test-result" data-result></div>
+  </div>
+  <div class="dlg-footer"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok" data-okbtn>Save</button></div>
+</form></dialog>
+
+<!-- Matrix: details for a cell -->
+<dialog id="dlgCell" style="width:min(720px, calc(100vw - 32px))"><form method="dialog">
+  <h2 data-title></h2>
+  <p class="desc" data-desc></p>
+  <div data-sources></div>
+  <div class="dlg-footer" style="justify-content:space-between">
+    <button type="button" class="btn" data-grant>+ Grant more access</button>
+    <button class="btn primary" value="cancel" formnovalidate>Close</button>
+  </div>
+</form></dialog>
+
+<!-- Export -->
+<dialog id="dlgExport" data-noprod><form method="dialog">
+  <h2>Export to Excel</h2>
+  <p class="desc">The report shows who has access to what. It contains an overview, a matrix per connection and a details sheet you can filter. Oracle's own accounts and schemas are left out. The export is recorded in the audit log.</p>
+  <div class="radio-list">
+    <label><input type="radio" name="scope" value="current" checked> <span><b data-current></b><br><span class="sub">Only the selected connection</span></span></label>
+    <label><input type="radio" name="scope" value="all"> <span><b>All connections</b><br><span class="sub" data-allcount></span></span></label>
+  </div>
+  <div class="dlg-footer"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok" data-okbtn>Download</button></div>
+</form></dialog>
+
+<datalist id="sysPrivList"></datalist>
+<!-- Sign-in screen -->
+<div id="authScreen" hidden>
+  <div class="card auth-card">
+    <h1><span class="dot"></span>Oracle Access Admin</h1>
+
+    <form id="loginForm" hidden autocomplete="on">
+      <p class="desc">Sign in to continue.</p>
+      <div class="field"><label for="liUser">Username</label><input id="liUser" name="username" autocomplete="username" required></div>
+      <div class="field"><label for="liPass">Password</label><input id="liPass" name="password" type="password" autocomplete="current-password" required></div>
+      <div class="auth-err" data-err></div>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+
+    <form id="setupForm" hidden autocomplete="off">
+      <p class="desc">Welcome! Create the first admin account. The one-time setup code is printed in the server log when the app starts (for Docker: <span class="mono">docker compose logs</span>; for the service: <span class="mono">journalctl -u oracle-access-admin</span>).</p>
+      <div class="field"><label for="suCode">Setup code</label><input id="suCode" name="code" placeholder="XXXXX-XXXXX" required class="mono"></div>
+      <div class="field"><label for="suUser">Your username</label><input id="suUser" name="username" autocomplete="username" required></div>
+      <div class="field"><label for="suPass">Password</label><input id="suPass" name="password" type="password" autocomplete="new-password" required minlength="12">
+        <span class="hint">At least 12 characters, and not containing your username.</span></div>
+      <div class="field"><label for="suPass2">Repeat password</label><input id="suPass2" name="password2" type="password" autocomplete="new-password" required></div>
+      <div class="auth-err" data-err></div>
+      <button class="btn primary" type="submit">Create admin and sign in</button>
+    </form>
+
+    <form id="forceForm" hidden autocomplete="off">
+      <p class="desc">You signed in with a temporary password. Choose your own password to continue.</p>
+      <div class="field"><label for="fcCur">Temporary password</label><input id="fcCur" name="current" type="password" autocomplete="current-password" required></div>
+      <div class="field"><label for="fcNew">New password</label><input id="fcNew" name="password" type="password" autocomplete="new-password" required minlength="12">
+        <span class="hint">At least 12 characters, and not containing your username.</span></div>
+      <div class="field"><label for="fcNew2">Repeat new password</label><input id="fcNew2" name="password2" type="password" autocomplete="new-password" required></div>
+      <div class="auth-err" data-err></div>
+      <button class="btn primary" type="submit">Save password</button>
+      <p style="margin:12px 0 0;text-align:center"><a href="#" data-logout class="sub">Sign out</a></p>
+    </form>
+  </div>
+</div>
+
+<!-- Own account -->
+<dialog id="dlgAccount" data-noprod><form method="dialog">
+  <h2 data-title>Your account</h2>
+  <p class="desc" data-desc></p>
+  <div class="admin-only" style="margin-bottom:14px"><button type="button" class="btn" id="btnAppUsers">Manage app accounts</button></div>
+  <div class="section-title">Change password</div>
+  <div class="field"><label>Current password</label><input name="current" type="password" autocomplete="current-password"></div>
+  <div class="row">
+    <div class="field"><label>New password</label><input name="password" type="password" autocomplete="new-password"></div>
+    <div class="field"><label>Repeat</label><input name="password2" type="password" autocomplete="new-password"></div>
+  </div>
+  <div class="dlg-footer" style="justify-content:space-between">
+    <button type="button" class="btn danger" data-logout>Sign out</button>
+    <span><button class="btn" value="cancel" formnovalidate>Close</button> <button class="btn primary" value="ok">Change password</button></span>
+  </div>
+</form></dialog>
+
+<!-- App accounts (admin) -->
+<dialog id="dlgAppUsers" data-noprod style="width:min(760px, calc(100vw - 32px))"><form method="dialog">
+  <h2>App accounts</h2>
+  <p class="desc">Who may sign in to this app. <b>Admin</b>: everything, including connections and app accounts. <b>Operator</b>: manage Oracle users, roles and privileges. <b>Viewer</b>: read only.</p>
+  <div class="card" style="box-shadow:none"><table>
+    <thead><tr><th>Username</th><th>Role</th><th>Last sign-in</th><th></th></tr></thead>
+    <tbody id="appUsersBody"></tbody>
+  </table></div>
+  <div data-temp></div>
+  <div class="section-title" style="margin-top:16px">New app account</div>
+  <div class="grant-row">
+    <input name="newUser" placeholder="username" autocomplete="off">
+    <select name="newRole"><option value="viewer">Viewer</option><option value="operator" selected>Operator</option><option value="admin">Admin</option></select>
+    <button type="button" class="btn" data-add>Create</button>
+  </div>
+  <p class="sub">New accounts get a temporary password that must be changed at the first sign-in.</p>
+  <div class="dlg-footer"><button class="btn primary" value="cancel" formnovalidate>Close</button></div>
+</form></dialog>
+
+<div id="toasts"></div>
+<script>
+const state = {
+  users: [], roles: [], catalog: null, audit: [], me: '', status: null, connections: [], connId: null, gen: 0, matrix: null,
+  objCache: new Map(), expanded: new Set(), chips: [],
+};
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const enc = encodeURIComponent;
+const APP_HEADER = 'oracle-admin';
+
+async function api(path, opts = {}) {
+  const res = await fetch('/api' + path, {
+    method: opts.method || 'GET',
+    headers: { 'Content-Type': 'application/json', 'X-Requested-With': APP_HEADER, 'X-Connection': state.connId || '' },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && !opts.quiet) showAuth('login');
+  if (res.status === 403 && data.code === 'MustChangePassword') showAuth('change');
+  if (!res.ok) throw Object.assign(new Error(data.error || `Error ${res.status}`), { status: res.status, code: data.code });
+  return data;
+}
+
+function toast(msg, isErr, extraClass) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (isErr ? ' err' : '') + (extraClass ? ' ' + extraClass : '');
+  el.textContent = msg;
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), isErr ? 9000 : 3500);
+}
+
+// Grant/revoke answers can contain statements that failed (e.g. "all tables" where one view is invalid).
+function reportPartial(r, okText) {
+  if (r && r.failed && r.failed.length) toast(`${okText} ${r.failed.length} statement(s) failed: ${r.failed[0].error}`, true);
+  else toast(okText);
+}
+
+// Opens a dialog and waits for "ok". onSubmit runs; if it throws, the error is shown and the dialog stays open.
+function runDialog(dlg, onSubmit) {
+  return new Promise((resolve) => {
+    const form = $('form', dlg);
+    const handler = async (e) => {
+      if (e.submitter?.value !== 'ok') { cleanup(); dlg.close(); return resolve(false); }
+      e.preventDefault();
+      const btn = e.submitter; btn.disabled = true;
+      try { const r = await onSubmit(form); cleanup(); dlg.close(); resolve(r === undefined ? true : r); }
+      catch (err) { toast(err.message, true); }
+      finally { btn.disabled = false; }
+    };
+    const onCancel = () => { cleanup(); resolve(false); };
+    const cleanup = () => { form.removeEventListener('submit', handler); dlg.removeEventListener('cancel', onCancel); };
+    form.addEventListener('submit', handler);
+    dlg.addEventListener('cancel', onCancel);
+    showProdNote(dlg);
+    dlg.showModal();
+  });
+}
+
+const currentConn = () => state.connections.find((c) => c.id === state.connId);
+const isProd = () => currentConn()?.env === 'prod';
+const ENV_LABELS = { prod: 'Prod', test: 'Test', dev: 'Dev', other: 'Other' };
+const envBadge = (env) => `<span class="env-badge env-${esc(env)}">${esc(ENV_LABELS[env] || env)}</span>`;
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+// Adds a red line at the top of the dialog when you are working against prod.
+function showProdNote(dlg) {
+  const form = $('form', dlg);
+  let note = $(':scope > .notice.prod', form);
+  if (!note) { note = document.createElement('div'); note.className = 'notice prod'; form.prepend(note); }
+  const on = isProd() && !dlg.hasAttribute('data-noprod');
+  note.hidden = !on;
+  if (on) note.textContent = `⚠ This change is made in PRODUCTION (${currentConn().name})`;
+}
+
+// Simple "are you sure?" dialog. Returns true if the user confirms.
+function askConfirm({ title, text, extra, okText = 'Delete' }) {
+  const dlg = $('#dlgAsk');
+  $('[data-title]', dlg).textContent = title;
+  $('[data-desc]', dlg).textContent = text;
+  const ex = $('[data-extra]', dlg); ex.hidden = !extra; ex.textContent = extra || '';
+  $('[data-okbtn]', dlg).textContent = okText;
+  const p = runDialog(dlg, async () => {});
+  setTimeout(() => $('button[value=cancel]', dlg).focus(), 0); // Cancel has focus, so Enter never deletes by mistake
+  return p;
+}
+
+// No double quotes: Oracle passwords are written inside double quotes.
+function genPassword() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-_!#';
+  const arr = new Uint32Array(20); crypto.getRandomValues(arr);
+  // Start with a letter and make sure there is a digit and a special character (common verify functions want them).
+  return 'Q' + [...arr].map((n) => chars[n % chars.length]).join('') + '7#';
+}
+$$('[data-gen]').forEach((b) => b.addEventListener('click', () => { b.closest('.pw-wrap').querySelector('input').value = genPassword(); }));
+$$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+  const v = b.closest('.pw-wrap').querySelector('input').value;
+  if (!v) return;
+  try { await navigator.clipboard.writeText(v); toast('Password copied'); } catch { toast('Could not copy', true); }
+}));
+
+// ---------- Grant editor (role, system, object or schema privilege) ----------
+
+const KIND_LABELS = { role: 'Role', system: 'System privilege', object: 'Object privilege', schema: 'Schema privilege' };
+const OBJ_PRIVS = ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'READ', 'EXECUTE', 'ALTER', 'REFERENCES', 'INDEX', 'DEBUG'];
+const OBJ_PRESETS = { read: ['SELECT'], write: ['SELECT', 'INSERT', 'UPDATE', 'DELETE'], exec: ['EXECUTE'] };
+const SCHEMA_PRIVS = [
+  'SELECT ANY TABLE', 'READ ANY TABLE', 'INSERT ANY TABLE', 'UPDATE ANY TABLE', 'DELETE ANY TABLE', 'EXECUTE ANY PROCEDURE',
+  'SELECT ANY SEQUENCE', 'LOCK ANY TABLE', 'CREATE ANY TABLE', 'ALTER ANY TABLE', 'DROP ANY TABLE', 'CREATE ANY VIEW', 'DROP ANY VIEW',
+  'CREATE ANY PROCEDURE', 'ALTER ANY PROCEDURE', 'DROP ANY PROCEDURE', 'CREATE ANY INDEX', 'CREATE ANY SEQUENCE', 'CREATE ANY TRIGGER',
+];
+let rowSeq = 0;
+
+function roleOptions(exclude) {
+  const roles = (state.catalog?.roles || []).filter((r) => r.name !== exclude);
+  const own = roles.filter((r) => !r.oracleMaintained), ora = roles.filter((r) => r.oracleMaintained);
+  return '<option value="">Choose role…</option>'
+    + (own.length ? '<optgroup label="Your roles">' + own.map((r) => `<option>${esc(r.name)}</option>`).join('') + '</optgroup>' : '')
+    + (ora.length ? '<optgroup label="Oracle\'s roles">' + ora.map((r) => `<option>${esc(r.name)}</option>`).join('') + '</optgroup>' : '');
+}
+const schemaOptions = (sel) => '<option value="">Schema…</option>' + (state.catalog?.schemas || []).map((s) => `<option${s === sel ? ' selected' : ''}>${esc(s)}</option>`).join('');
+
+async function objectsIn(schema) {
+  if (!state.objCache.has(schema)) state.objCache.set(schema, api('/objects?schema=' + enc(schema)).then((r) => r.objects).catch(() => []));
+  return state.objCache.get(schema);
+}
+
+// One row in a grant list. preset: { kind, role, privilege, schema, object, privileges }; opts.exclude: a role that may not grant itself.
+function addGrantRow(container, preset = {}, opts = {}) {
+  const row = document.createElement('div');
+  row.className = 'gr';
+  const kinds = ['role', 'system', 'object'].concat(state.catalog?.features?.schemaPrivileges ? ['schema'] : []);
+  row.innerHTML = `<div class="grant-row">
+      <select data-kind aria-label="Kind">${kinds.map((k) => `<option value="${k}">${KIND_LABELS[k]}</option>`).join('')}</select>
+      <span class="gr-fields" data-fields></span>
+      <button type="button" class="btn small x" title="Remove row">✕</button>
+    </div><div class="gr-extra" data-extra hidden></div>`;
+  const kindSel = $('[data-kind]', row), fields = $('[data-fields]', row), extra = $('[data-extra]', row);
+  const listId = 'objs' + (++rowSeq);
+
+  const render = (p = {}) => {
+    const kind = kindSel.value;
+    extra.hidden = kind !== 'object'; extra.innerHTML = '';
+    if (kind === 'role') {
+      fields.innerHTML = `<select data-role>${roleOptions(opts.exclude)}</select>
+        <label class="check" title="May grant the role to others"><input type="checkbox" data-admin> admin option</label>`;
+      if (p.role) $('[data-role]', fields).value = p.role;
+    } else if (kind === 'system') {
+      fields.innerHTML = `<input data-sys list="sysPrivList" placeholder="e.g. CREATE SESSION" spellcheck="false" autocomplete="off">
+        <label class="check" title="May grant the privilege to others"><input type="checkbox" data-admin> admin option</label>`;
+      if (p.privilege) $('[data-sys]', fields).value = p.privilege;
+    } else if (kind === 'schema') {
+      fields.innerHTML = `<select data-schema>${schemaOptions(p.schema)}</select>
+        <select data-spriv>${SCHEMA_PRIVS.map((x) => `<option>${x}</option>`).join('')}</select>
+        <label class="check"><input type="checkbox" data-admin> admin option</label>`;
+      if (p.privilege) $('[data-spriv]', fields).value = p.privilege;
+    } else {
+      fields.innerHTML = `<select data-schema>${schemaOptions(p.schema)}</select>
+        <input data-obj list="${listId}" placeholder="object, or * for all tables and views" spellcheck="false" autocomplete="off"><datalist id="${listId}"></datalist>`;
+      extra.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn small" data-preset="read">Read only</button>
+          <button type="button" class="btn small" data-preset="write">Read + write</button>
+          <button type="button" class="btn small" data-preset="exec">Execute</button>
+          <button type="button" class="btn small" data-preset="none">Clear</button>
+        </div>
+        <div class="actions-grid">${OBJ_PRIVS.map((a) => `<label><input type="checkbox" value="${a}"${(p.privileges || ['SELECT']).includes(a) ? ' checked' : ''}> <span class="mono">${a}</span></label>`).join('')}</div>
+        <label class="check" style="margin-top:6px" title="May grant the same privileges to others"><input type="checkbox" data-grantable> with grant option</label>
+        <div class="sub" data-starhint hidden style="margin-top:6px">* grants on every table and view that exists now. Tables created later are not included${state.catalog?.features?.schemaPrivileges ? ' – a schema privilege covers them too' : ''}.</div>`;
+      const schemaSel = $('[data-schema]', fields), obj = $('[data-obj]', fields);
+      const fill = async () => {
+        const list = schemaSel.value ? await objectsIn(schemaSel.value) : [];
+        $('#' + listId, fields).innerHTML = '<option value="*">all tables and views</option>'
+          + list.map((o) => `<option value="${esc(o.name)}">${esc(o.type.toLowerCase())}</option>`).join('');
+      };
+      schemaSel.addEventListener('change', () => { obj.value = ''; fill(); });
+      obj.addEventListener('input', () => { $('[data-starhint]', extra).hidden = obj.value.trim() !== '*'; });
+      if (p.object) obj.value = p.object;
+      fill();
+    }
+  };
+  extra.addEventListener('click', (e) => {
+    const p = e.target.dataset.preset; if (!p) return;
+    $$('.actions-grid input', extra).forEach((c) => { c.checked = p !== 'none' && OBJ_PRESETS[p].includes(c.value); });
+  });
+  kindSel.value = kinds.includes(preset.kind) ? preset.kind : 'role';
+  render(preset);
+  kindSel.addEventListener('change', () => render({ schema: $('[data-schema]', fields)?.value }));
+  $('.x', row).addEventListener('click', () => row.remove());
+  container.append(row);
+}
+
+// Reads the rows into grant specs for the server. Empty rows are skipped.
+function readGrants(container) {
+  return $$('.gr', container).map((row) => {
+    const kind = $('[data-kind]', row).value;
+    const admin = !!$('[data-admin]', row)?.checked;
+    if (kind === 'role') {
+      const role = $('[data-role]', row).value;
+      return role ? { kind, role, admin } : null;
+    }
+    if (kind === 'system') {
+      const privilege = $('[data-sys]', row).value.trim().toUpperCase();
+      return privilege ? { kind, privilege, admin } : null;
+    }
+    const schema = $('[data-schema]', row).value;
+    if (kind === 'schema') {
+      if (!schema) throw new Error('Choose a schema on every schema privilege row.');
+      return { kind, schema, privilege: $('[data-spriv]', row).value, admin };
+    }
+    const object = $('[data-obj]', row).value.trim();
+    if (!schema && !object) return null;
+    if (!schema) throw new Error('Choose a schema on every object privilege row.');
+    if (!object) throw new Error('Enter an object (or * for all tables and views).');
+    const privileges = $$('.actions-grid input:checked', row).map((c) => c.value);
+    if (!privileges.length) throw new Error('Choose at least one object privilege.');
+    return { kind, schema, object, privileges, grantable: !!$('[data-grantable]', row)?.checked };
+  }).filter(Boolean);
+}
+
+function setupGrantDialog(dlg, preset, opts) {
+  const box = $('[data-grants]', dlg);
+  box.innerHTML = '';
+  addGrantRow(box, preset, opts);
+  $('[data-addgrant]', dlg).onclick = () => addGrantRow(box, {}, opts);
+  return box;
+}
+
+// Opens the grant dialog for a user, role or PUBLIC.
+async function openGrant(grantee, desc, preset) {
+  const dlg = $('#dlgGrant'); $('[data-desc]', dlg).textContent = desc;
+  const box = setupGrantDialog(dlg, preset, { exclude: grantee });
+  let result;
+  const ok = await runDialog(dlg, async () => {
+    const grants = readGrants(box); if (!grants.length) throw new Error('Add at least one role or privilege.');
+    result = await api(`/grantees/${enc(grantee)}/grant`, { method: 'POST', body: { grants } });
+  });
+  if (ok) { reportPartial(result, `Access granted to ${grantee}.`); refreshAll(); }
+}
+
+async function revoke(grantee, grants, okText) {
+  try {
+    const r = await api(`/grantees/${enc(grantee)}/revoke`, { method: 'POST', body: { grants } });
+    reportPartial(r, okText);
+    refreshAll();
+  } catch (err) { toast(err.message, true); }
+}
+
+function grantText(g) {
+  if (g.kind === 'role') return `role ${g.role}`;
+  if (g.kind === 'system') return g.privilege;
+  if (g.kind === 'schema') return `${g.privilege} on schema ${g.schema}`;
+  if (g.kind === 'object') return `${(g.privileges || ['all']).join(', ')} on ${g.schema}.${g.object === '*' ? '(all)' : g.object}`;
+  return g.kind;
+}
+
+// ---------- Data ----------
+
+async function loadStatus() {
+  const g = state.gen;
+  $('#conn').textContent = 'Connecting…';
+  try {
+    const s = await api('/status');
+    if (g !== state.gen) return;
+    state.me = s.user; state.status = s; renderUsers();
+    const parts = [`Signed in as <b>${esc(s.user)}</b>`, esc(s.container || s.database), esc(s.connectString), `Oracle ${esc(s.version)}`];
+    let warn = '';
+    if (s.container === 'CDB$ROOT') warn = 'connected to the CDB root – use a PDB service to manage that PDB\'s users';
+    else if (!s.canRead) warn = 'the account cannot read the DBA_ views (grant SELECT_CATALOG_ROLE)';
+    else if (s.readOnly) warn = 'read only – the account cannot change users or privileges';
+    else if (s.missing.length) warn = `the account lacks ${s.missing.join(', ')}`;
+    $('#conn').innerHTML = parts.join(' · ') + (warn ? ` · <span class="warn-txt">${esc(warn)}</span>` : '');
+    $('#conn').title = $('#conn').textContent;
+  } catch (e) { if (g === state.gen) $('#conn').innerHTML = `<span style="color:var(--danger)">${esc(e.message)}</span>`; }
+}
+
+async function loadMeta() {
+  const g = state.gen;
+  const c = await api('/catalog');
+  if (g !== state.gen) return;
+  state.catalog = c;
+  state.objCache = new Map();
+  $('#sysPrivList').innerHTML = c.systemPrivileges.map((n) => `<option value="${esc(n)}">`).join('');
+}
+
+async function loadUsers() {
+  const g = state.gen;
+  try {
+    const users = (await api('/users')).users;
+    if (g !== state.gen) return;
+    state.users = users;
+    renderUsers();
+  } catch (e) {
+    if (g === state.gen) $('#usersBody').innerHTML = `<tr><td colspan="3" class="empty">Could not read users: ${esc(e.message)}</td></tr>`;
+  }
+}
+
+async function loadRoles() {
+  const g = state.gen;
+  try { const roles = (await api('/roles')).roles; if (g !== state.gen) return; state.roles = roles; renderRoles(); }
+  catch (e) { if (g === state.gen) $('#rolesList').innerHTML = `<div class="card empty">Could not read roles: ${esc(e.message)}</div>`; }
+}
+
+async function loadAudit() {
+  try { const a = await api('/audit'); state.audit = a.entries; $('#auditFile').textContent = a.file.split(/[\\/]/).pop(); $('#auditFile').title = a.file; renderAudit(); }
+  catch (e) { $('#auditBody').innerHTML = `<tr><td colspan="6" class="empty">${esc(e.message)}</td></tr>`; }
+}
+
+async function refreshAll() {
+  if (!state.connId) return;
+  await loadMeta().catch((e) => toast(e.message, true));
+  state.matrix = null;
+  const tasks = [loadUsers(), loadRoles(), loadAudit()];
+  if (activeView() === 'matrix') tasks.push(loadMatrix());
+  await Promise.all(tasks);
+}
+
+const activeView = () => $('nav button.active')?.dataset.view || 'users';
+
+// ---------- Chips for direct grants (users and roles tabs) ----------
+
+const isMe = (name) => state.me === name;
+const SELF_WARN = 'Note: this is the account the app itself is signed in with. You could lock yourself out.';
+
+// Registers a revoke action and returns the chip HTML. Each chip remembers who and what to revoke.
+function chip(cls, html, grantee, spec, title) {
+  const i = state.chips.push({ grantee, spec }) - 1;
+  return `<span class="chip ${cls}"${title ? ` title="${esc(title)}"` : ''}>${html}<button type="button" title="Remove" data-rv="${i}">×</button></span>`;
+}
+
+function grantChips(grantee, g) {
+  const out = [];
+  for (const r of g.roles) {
+    out.push(chip('role', `${esc(r.role)}${r.admin ? ' <span class="tag">admin</span>' : ''}${r.default ? '' : ' <span class="tag">not default</span>'}`,
+      grantee, { kind: 'role', role: r.role }, `Role ${r.role}${r.admin ? ', with admin option' : ''}${r.default ? '' : ', not enabled by default (needs SET ROLE)'}`));
+  }
+  for (const p of g.system) {
+    out.push(chip('sys', `${esc(p.privilege)}${p.admin ? ' <span class="tag">admin</span>' : ''}`, grantee, { kind: 'system', privilege: p.privilege }, 'System privilege'));
+  }
+  for (const p of g.schema) {
+    out.push(chip('', `${esc(p.privilege)} <span class="db">· schema ${esc(p.schema)}</span>${p.admin ? ' <span class="tag">admin</span>' : ''}`,
+      grantee, { kind: 'schema', schema: p.schema, privilege: p.privilege }, 'Schema privilege'));
+  }
+  for (const o of g.objects) {
+    out.push(chip(grantee === 'PUBLIC' ? 'pub' : '', `${esc(o.owner)}.${esc(o.object)} <span class="db">· ${esc(o.privileges.join(', '))}</span>${o.grantable.length ? ` <span class="tag">${o.grantable.length === o.privileges.length ? 'grant option' : 'grant option: ' + esc(o.grantable.join(', '))}</span>` : ''}`,
+      grantee, { kind: 'object', schema: o.owner, object: o.object, privileges: o.privileges }, `${o.objType ? o.objType.toLowerCase() + ' ' : ''}${o.owner}.${o.object}`));
+  }
+  return out;
+}
+
+function chipList(key, grantee, g, emptyText) {
+  const chips = grantChips(grantee, g);
+  if (!chips.length) return `<span class="sub">${emptyText}</span>`;
+  const LIMIT = 14;
+  if (chips.length <= LIMIT || state.expanded.has(key)) return chips.join('');
+  return chips.slice(0, LIMIT).join('') + `<button type="button" class="chip more" data-more="${esc(key)}">+${chips.length - LIMIT} more</button>`;
+}
+
+function revokeChipConfirm(grantee, spec) {
+  const what = grantText(spec);
+  return askConfirm({
+    title: 'Remove access?',
+    text: `Are you sure you want to remove ${what} from ${grantee}?`,
+    extra: [grantee === 'PUBLIC' ? 'PUBLIC means every account in the database.' : '', isMe(grantee) ? SELF_WARN : ''].filter(Boolean).join(' '),
+    okText: 'Remove access',
+  });
+}
+
+document.addEventListener('click', async (e) => {
+  const more = e.target.closest('[data-more]');
+  if (more) { state.expanded.add(more.dataset.more); renderUsers(); renderRoles(); return; }
+  const b = e.target.closest('[data-rv]'); if (!b) return;
+  const c = state.chips[+b.dataset.rv]; if (!c) return;
+  if (!await revokeChipConfirm(c.grantee, c.spec)) return;
+  revoke(c.grantee, [c.spec], `Removed ${grantText(c.spec)} from ${c.grantee}.`);
+});
+
+// ---------- Rendering: users ----------
+
+function statusChip(status) {
+  const s = String(status || '');
+  const cls = /LOCKED/.test(s) ? 'st-locked' : /EXPIRED/.test(s) ? 'st-expired' : 'st-open';
+  return `<span class="st ${cls}">${esc(s.toLowerCase())}</span>`;
+}
+const fmtWhen = (ts) => { const d = new Date(ts); return isNaN(d) ? String(ts) : d.toLocaleString('sv-SE'); };
+const fmtDay = (ts) => { const d = new Date(ts); return isNaN(d) ? '' : d.toLocaleDateString('sv-SE'); };
+
+function renderUsers() {
+  const q = $('#userSearch').value.trim().toLowerCase();
+  const st = $('#userStatus').value;
+  const showOracle = $('#userShowOracle').checked;
+  const match = (u) => {
+    if (!showOracle && u.oracleMaintained) return false;
+    if (st === 'locked' && !/LOCKED/.test(u.status)) return false;
+    if (st === 'expired' && !/EXPIRED/.test(u.status)) return false;
+    if (st === 'open' && u.status !== 'OPEN') return false;
+    if (!q) return true;
+    const g = u.grants;
+    return [u.name, ...g.roles.map((r) => r.role), ...g.system.map((p) => p.privilege), ...g.schema.map((p) => p.schema), ...g.objects.map((o) => `${o.owner}.${o.object}`)]
+      .some((x) => x.toLowerCase().includes(q));
+  };
+  const list = state.users.filter(match);
+  renderRoles(true);
+  if (!list.length) {
+    $('#usersBody').innerHTML = `<tr><td colspan="3" class="empty">${state.users.length ? 'No matches.' : 'No users yet. Click "New user".'}</td></tr>`;
+    return;
+  }
+  $('#usersBody').innerHTML = list.map((u) => {
+    const locked = /LOCKED/.test(u.status);
+    const meta = [statusChip(u.status)];
+    if (u.oracleMaintained) meta.push('<span class="st st-muted">oracle</span>');
+    if (u.common) meta.push('<span class="st st-muted" title="Common user, exists in every PDB">common</span>');
+    const details = [`profile ${esc(u.profile)}`, u.lastLogin ? `last sign-in ${esc(fmtDay(u.lastLogin))}` : 'never signed in'];
+    return `<tr data-u="${esc(u.name)}">
+      <td><div class="name">${esc(u.name)}${isMe(u.name) ? ' <span class="chip noclose admin" title="The app is signed in with this account">you</span>' : ''}</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin:3px 0">${meta.join('')}</div><div class="sub">${details.join(' · ')}</div></td>
+      <td><div class="chips">${chipList('u:' + u.name, u.name, u.grants, 'Nothing granted directly')}</div></td>
+      <td class="actions">
+        <button class="btn small" data-act="grant">+ Access</button>
+        <button class="btn small" data-act="pw">Password</button>
+        <button class="btn small" data-act="${locked ? 'unlock' : 'lock'}">${locked ? 'Unlock' : 'Lock'}</button>
+        <button class="btn small danger" data-act="drop">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+$('#usersBody').addEventListener('click', async (e) => {
+  const tr = e.target.closest('tr[data-u]'); if (!tr) return;
+  const act = e.target.dataset.act; if (!act) return;
+  const u = state.users.find((x) => x.name === tr.dataset.u); if (!u) return;
+  const base = `/users/${enc(u.name)}`;
+  if (act === 'grant') {
+    openGrant(u.name, `User: ${u.name}`);
+  } else if (act === 'pw') {
+    const dlg = $('#dlgPassword'); $('[data-desc]', dlg).textContent = `User: ${u.name}` + (isMe(u.name) ? `. ${SELF_WARN} Update the connection afterwards.` : '');
+    $('[name=password]', dlg).value = ''; $('[name=expire]', dlg).checked = false;
+    if (await runDialog(dlg, async (f) => {
+      await api(base + '/password', { method: 'POST', body: { password: f.password.value, expire: f.expire.checked } });
+    })) { toast(`The password for ${u.name} has been changed`); refreshAll(); }
+  } else if (act === 'lock' || act === 'unlock') {
+    const lock = act === 'lock';
+    if (!await askConfirm({
+      title: lock ? 'Lock account?' : 'Unlock account?',
+      text: lock ? `${u.name} can no longer sign in until the account is unlocked. Sessions that are already open keep running.` : `${u.name} can sign in again.`,
+      extra: lock && isMe(u.name) ? SELF_WARN : '',
+      okText: lock ? 'Lock account' : 'Unlock account',
+    })) return;
+    try { await api(base + '/account', { method: 'POST', body: { action: act } }); toast(`${u.name} is ${lock ? 'locked' : 'unlocked'}`); refreshAll(); }
+    catch (err) { toast(err.message, true); }
+  } else if (act === 'drop') {
+    if (await confirmDelete('Delete user', `The user ${u.name} is deleted permanently and loses all access.` + (isMe(u.name) ? ' ' + SELF_WARN : ''), u.name,
+      (cascade) => api(base + (cascade ? '?cascade=1' : ''), { method: 'DELETE' }),
+      { label: `Also delete everything in the schema ${u.name} (CASCADE)`, warn: 'All tables, views, procedures and data owned by the user are deleted too. This cannot be undone.' })) {
+      toast(`${u.name} has been deleted`); refreshAll();
+    }
+  }
+});
+
+// Delete dialog where the name must be typed. opt adds a checkbox whose value is passed to fn.
+function confirmDelete(title, text, word, fn, opt) {
+  const dlg = $('#dlgConfirm');
+  $('[data-title]', dlg).textContent = title;
+  $('[data-desc]', dlg).textContent = text;
+  $('[data-label]', dlg).textContent = `Type "${word}" to confirm`;
+  const wrap = $('[data-optwrap]', dlg), box = $('[data-opt]', dlg), warn = $('[data-optwarn]', dlg);
+  wrap.hidden = !opt; box.checked = false; warn.hidden = true;
+  if (opt) { $('[data-optlabel]', dlg).textContent = opt.label; warn.textContent = opt.warn || ''; box.onchange = () => { warn.hidden = !box.checked || !opt.warn; }; }
+  const input = $('[name=confirm]', dlg), ok = $('[data-okbtn]', dlg);
+  input.value = ''; ok.disabled = true;
+  input.oninput = () => { ok.disabled = input.value !== word; };
+  return runDialog(dlg, () => fn(box.checked).then(() => true));
+}
+
+$('#btnNewUser').addEventListener('click', async () => {
+  const dlg = $('#dlgNewUser'); const f = $('form', dlg);
+  const c = state.catalog || { tablespaces: [], profiles: [] };
+  f.name.value = ''; f.password.value = genPassword();
+  f.tablespace.innerHTML = '<option value="">Database default</option>' + c.tablespaces.map((t) => `<option>${esc(t)}</option>`).join('');
+  f.profile.innerHTML = '<option value="">DEFAULT</option>' + c.profiles.filter((p) => p !== 'DEFAULT').map((p) => `<option>${esc(p)}</option>`).join('');
+  f.createSession.checked = true; f.quota.checked = false; f.expire.checked = false;
+  const box = setupGrantDialog(dlg);
+  let created;
+  if (await runDialog(dlg, async (form) => {
+    if (form.quota.checked && !form.tablespace.value) throw new Error('Choose a default tablespace for the quota.');
+    const r = await api('/users', { method: 'POST', body: {
+      name: form.name.value, password: form.password.value, defaultTablespace: form.tablespace.value, profile: form.profile.value,
+      createSession: form.createSession.checked, quota: form.quota.checked, expire: form.expire.checked, grants: readGrants(box),
+    } });
+    created = r.name;
+  })) { toast(`The user ${created} has been created`); refreshAll(); }
+});
+
+// ---------- Rendering: roles ----------
+
+function renderRoles(onlyIfVisible) {
+  if (onlyIfVisible && activeView() !== 'roles') return;
+  const q = $('#roleSearch').value.trim().toLowerCase();
+  const showOracle = $('#roleShowOracle').checked;
+  const list = state.roles.filter((r) => (showOracle || !r.oracleMaintained)
+    && (!q || r.name.toLowerCase().includes(q) || r.members.some((m) => m.name.toLowerCase().includes(q))));
+  if (!list.length) {
+    $('#rolesList').innerHTML = `<div class="card empty">${state.roles.some((r) => !r.oracleMaintained) || q ? 'No matches.' : 'No roles of your own yet. Click "New role".'}</div>`;
+    return;
+  }
+  $('#rolesList').innerHTML = list.map((r) => {
+    const tags = [];
+    if (r.oracleMaintained) tags.push('<span class="st st-muted">oracle</span>');
+    if (r.common) tags.push('<span class="st st-muted">common</span>');
+    if (r.authType && r.authType !== 'NONE') tags.push(`<span class="st st-expired" title="The role must be enabled with SET ROLE">${esc(r.authType.toLowerCase())}</span>`);
+    const privs = { roles: [], system: r.grants.system, schema: r.grants.schema, objects: r.grants.objects };
+    return `<div class="card role-card" data-r="${esc(r.name)}">
+      <div class="head">
+        <h3>${esc(r.name)} ${tags.join(' ')}</h3>
+        <span class="spacer"></span>
+        <button class="btn small" data-act="grant">+ Privilege</button>
+        ${r.oracleMaintained ? '' : '<button class="btn small danger" data-act="drop">Delete</button>'}
+      </div>
+      <div class="section">
+        <div class="section-title">Members (${r.members.length}) <button class="btn small" data-act="member">+ Member</button></div>
+        <div class="chips">${r.members.length ? r.members.map((m) => chip(m.type === 'role' ? 'role' : m.type === 'public' ? 'pub' : '',
+          `${esc(m.name)}${m.type === 'role' ? ' <span class="tag">role</span>' : ''}${m.admin ? ' <span class="tag">admin</span>' : ''}`,
+          m.name, { kind: 'role', role: r.name }, m.type === 'role' ? 'A role that includes this role' : '')).join('') : '<span class="sub">No members</span>'}</div>
+      </div>
+      <div class="section">
+        <div class="section-title">Privileges</div>
+        <div class="chips">${chipList('r:' + r.name, r.name, privs, 'No privileges of its own')}</div>
+      </div>
+      <div class="section">
+        <div class="section-title">Includes roles</div>
+        <div class="chips">${r.grants.roles.length ? grantChips(r.name, { roles: r.grants.roles, system: [], schema: [], objects: [] }).join('') : '<span class="sub">No other roles</span>'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+$('#rolesList').addEventListener('click', async (e) => {
+  const card = e.target.closest('.role-card'); if (!card) return;
+  const act = e.target.dataset.act; if (!act) return;
+  const r = state.roles.find((x) => x.name === card.dataset.r); if (!r) return;
+  if (act === 'grant') {
+    openGrant(r.name, `Role: ${r.name}. Everything you add here applies to all ${r.members.length} members.`, { kind: 'object' });
+  } else if (act === 'member') {
+    const dlg = $('#dlgMember'); $('[data-desc]', dlg).textContent = `Role: ${r.name}`;
+    const taken = new Set(r.members.map((m) => m.name));
+    const users = state.users.filter((u) => !u.oracleMaintained && !taken.has(u.name)).map((u) => u.name);
+    const roles = state.roles.filter((x) => !x.oracleMaintained && x.name !== r.name && !taken.has(x.name)).map((x) => x.name);
+    $('[name=grantee]', dlg).innerHTML = (users.length ? '<optgroup label="Users">' + users.map((n) => `<option>${esc(n)}</option>`).join('') + '</optgroup>' : '')
+      + (roles.length ? '<optgroup label="Roles">' + roles.map((n) => `<option>${esc(n)}</option>`).join('') + '</optgroup>' : '')
+      || '<option value="">Everyone is already a member</option>';
+    $('[name=admin]', dlg).checked = false;
+    if (await runDialog(dlg, async (f) => {
+      if (!f.grantee.value) throw new Error('Choose a user or role.');
+      await api(`/grantees/${enc(f.grantee.value)}/grant`, { method: 'POST', body: { grants: [{ kind: 'role', role: r.name, admin: f.admin.checked }] } });
+    })) { toast('Member added'); refreshAll(); }
+  } else if (act === 'drop') {
+    const warn = r.members.length ? ` ${r.members.length} users or roles lose the access the role gave.` : '';
+    if (await confirmDelete('Delete role', `The role ${r.name} is deleted permanently.${warn}`, r.name,
+      () => api(`/roles/${enc(r.name)}`, { method: 'DELETE' }))) { toast(`The role ${r.name} has been deleted`); refreshAll(); }
+  }
+});
+
+$('#btnNewRole').addEventListener('click', async () => {
+  const dlg = $('#dlgRole'); const f = $('form', dlg);
+  f.name.value = '';
+  const box = setupGrantDialog(dlg, { kind: 'object' });
+  let created;
+  if (await runDialog(dlg, async (form) => {
+    const r = await api('/roles', { method: 'POST', body: { name: form.name.value, grants: readGrants(box) } });
+    created = r.name;
+  })) { toast(`The role ${created} has been created`); refreshAll(); }
+});
+
+// ---------- Rendering: audit log ----------
+
+const ACTION_LABELS = {
+  createUser: 'Created user', dropUser: 'Deleted user', changePassword: 'Changed password',
+  lockUser: 'Locked account', unlockUser: 'Unlocked account', expirePassword: 'Expired password',
+  grant: 'Granted', revoke: 'Revoked', createRole: 'Created role', dropRole: 'Deleted role', exportReport: 'Exported report',
+  login: 'Signed in to the app', loginFailed: 'Failed app sign-in', appSetup: 'Created first app admin',
+  createAppUser: 'Created app account', changeAppRole: 'Changed app role', resetAppPassword: 'Reset app password',
+  deleteAppUser: 'Deleted app account', changeAppPassword: 'Changed own app password',
+};
+
+function detailText(e) {
+  const d = e.details || {};
+  const parts = [];
+  if (d.grants?.length) parts.push(d.grants.map(grantText).join(', '));
+  if (d.cascade) parts.push('CASCADE');
+  if (d.expire) parts.push('password expired');
+  if (d.connections?.length) parts.push('Connections: ' + d.connections.join(', '));
+  if (d.role) parts.push('Role: ' + d.role);
+  if (d.ip) parts.push('From ' + d.ip);
+  if (d.failed?.length) parts.push(`${d.failed.length} statement(s) failed`);
+  return parts.join(' | ');
+}
+
+function sqlText(e) {
+  const d = e.details || {};
+  const list = [...(d.sql || []), ...(d.failedSql ? [d.failedSql + '   -- failed'] : [])];
+  if (!list.length) return '';
+  return `<details><summary>${list.length} SQL statement${list.length > 1 ? 's' : ''}</summary><div class="mono" style="white-space:pre-wrap">${esc(list.join(';\n'))}</div></details>`;
+}
+
+function renderAudit() {
+  const q = $('#auditSearch').value.trim().toLowerCase();
+  const only = $('#auditOnlyThis').checked;
+  const list = state.audit.filter((e) => (!only || !e.connectionId || e.connectionId === state.connId) &&
+    (!q || JSON.stringify(e).toLowerCase().includes(q) || (ACTION_LABELS[e.action] || '').toLowerCase().includes(q)));
+  if (!list.length) { $('#auditBody').innerHTML = `<tr><td colspan="6" class="empty">${state.audit.length ? 'No matches.' : 'No changes logged yet.'}</td></tr>`; return; }
+  $('#auditBody').innerHTML = list.map((e) => `<tr>
+    <td class="mono">${esc(new Date(e.ts).toLocaleString('sv-SE'))}</td>
+    <td>${e.connection ? `${esc(e.connection)}<br>${envBadge(e.env || 'other')}` : '<span class="sub">–</span>'}</td>
+    <td>${e.ok ? '<span class="ok">✓</span>' : '<span class="fail">✕</span>'} ${esc(ACTION_LABELS[e.action] || e.action)}
+      ${e.ok ? '' : `<div class="sub" style="color:var(--danger)">${esc(e.error)}</div>`}</td>
+    <td class="name">${esc(e.target)}</td>
+    <td class="sub">${esc(detailText(e))}${sqlText(e)}</td>
+    <td class="sub">${e.appUser ? `<b style="color:var(--text)">${esc(e.appUser)}</b><br>` : ''}${esc(e.actor || (e.appUser ? '' : '–'))}</td>
+  </tr>`).join('');
+}
+
+// ---------- Navigation ----------
+
+const VIEWS = ['users', 'roles', 'matrix', 'audit', 'guide'];
+$$('nav button').forEach((b) => b.addEventListener('click', () => {
+  $$('nav button').forEach((x) => x.classList.toggle('active', x === b));
+  VIEWS.forEach((v) => { $('#view-' + v).hidden = v !== b.dataset.view; });
+  $('#view-noconn').hidden = !!state.connId || b.dataset.view === 'guide';
+  if (b.dataset.view === 'guide') window.scrollTo(0, 0);
+  if (b.dataset.view === 'audit') loadAudit();
+  if (b.dataset.view === 'roles') renderRoles();
+  if (b.dataset.view === 'matrix' && !state.matrix) loadMatrix();
+}));
+$$('[data-refresh]').forEach((b) => b.addEventListener('click', refreshAll));
+$$('[data-goto]').forEach((b) => b.addEventListener('click', () => $(`nav button[data-view="${b.dataset.goto}"]`).click()));
+['#userSearch', '#userStatus', '#userShowOracle'].forEach((s) => $(s).addEventListener(s === '#userSearch' ? 'input' : 'change', renderUsers));
+['#roleSearch', '#roleShowOracle'].forEach((s) => $(s).addEventListener(s === '#roleSearch' ? 'input' : 'change', () => renderRoles()));
+$('#auditSearch').addEventListener('input', renderAudit);
+$('#auditOnlyThis').addEventListener('change', renderAudit);
+
+// ---------- Matrix ----------
+
+const LEVEL_LABELS = { owner: 'Owner', write: 'Write', read: 'Read', other: 'Other' };
+const SYSTEM_LABELS = { full: 'Full', admin: 'Admin', monitor: 'Monitor' };
+const SYSTEM_TEXT = {
+  full: 'can give itself any privilege (e.g. GRANT ANY PRIVILEGE, GRANT ANY ROLE, ALTER USER or BECOME USER), so in practice it controls the whole database.',
+  admin: 'can administer the database itself (e.g. ALTER SYSTEM, CREATE USER or tablespaces).',
+  monitor: 'can read the data dictionary and performance views (e.g. SELECT ANY DICTIONARY or SELECT_CATALOG_ROLE).',
+};
+const LEVEL_TEXT = {
+  owner: 'can read, write, change structure and grant access',
+  write: 'can read and change data',
+  read: 'can read data',
+  other: 'has other privileges but cannot read data',
+};
+const lvRank = (l) => ['other', 'read', 'write', 'owner'].indexOf(l);
+
+async function loadMatrix() {
+  const g = state.gen;
+  try {
+    const m = await api('/matrix');
+    if (g !== state.gen) return;
+    state.matrix = m;
+    const cur = $('#mxDb').value;
+    $('#mxDb').innerHTML = '<option value="">All schemas</option>' + m.schemas.map((d) => `<option>${esc(d)}</option>`).join('');
+    $('#mxDb').value = m.schemas.includes(cur) ? cur : '';
+    renderMatrix();
+  } catch (e) {
+    if (g === state.gen) $('#mxWrap').innerHTML = `<div class="empty">Could not compute the matrix: ${esc(e.message)}</div>`;
+  }
+}
+
+function userMatches(u, filter, q) {
+  const cells = Object.values(u.cells);
+  if (q && !(u.user.toLowerCase().includes(q) || u.roles.some((r) => r.role.toLowerCase().includes(q)))) return false;
+  if (filter === 'write') return cells.some((c) => lvRank(c.level) >= 2);
+  if (filter === 'useradmin') return cells.some((c) => c.access) || u.system.level === 'full';
+  if (filter === 'system') return !!u.system.level;
+  if (filter === 'none') return !cells.some((c) => c.level) && !u.system.level;
+  return true;
+}
+
+function renderMatrix() {
+  const m = state.matrix; if (!m) return;
+  const q = $('#mxSearch').value.trim().toLowerCase();
+  const filter = $('#mxFilter').value;
+  const onlyDb = $('#mxDb').value;
+  const showOracle = $('#mxShowOracle').checked;
+  const pool = m.users.filter((u) => showOracle || !u.oracleMaintained);
+  const people = pool.filter((u) => !u.isPublic);
+  const users = pool.filter((u) => userMatches(u, filter, q) && (!onlyDb || (u.cells[onlyDb] && u.cells[onlyDb].level)));
+  let dbs = onlyDb ? [onlyDb] : m.schemas;
+  if ($('#mxHideEmpty').checked && !onlyDb) dbs = dbs.filter((d) => users.some((u) => u.cells[d] && u.cells[d].level));
+
+  const writers = people.filter((u) => userMatches(u, 'write', '')).length;
+  const admins = people.filter((u) => userMatches(u, 'useradmin', '')).length;
+  const shown = users.filter((u) => !u.isPublic).length;
+  $('#mxSummary').innerHTML = `<b>${people.length}</b> users · <b>${m.schemas.length}</b> schemas · <b>${writers}</b> with write access · <b>${admins}</b> can grant access`
+    + (shown !== people.length ? ` · showing ${shown}` : '')
+    + (m.unknownRoles.length ? ` · <span class="warn-txt">could not read the roles ${esc(m.unknownRoles.join(', '))}</span>` : '');
+
+  if (!users.length) { $('#mxWrap').innerHTML = '<div class="empty">No users match the filter.</div>'; return; }
+  if (!m.schemas.length) { $('#mxWrap').innerHTML = '<div class="empty">No schemas with objects yet. Only Oracle\'s own schemas exist.</div>'; return; }
+  const cell = (u, ui, d) => {
+    const c = u.cells[d];
+    const label = `${u.isPublic ? 'PUBLIC' : u.user} in ${d}`;
+    if (!c || !c.level) return `<td class="mx"><button type="button" class="mx-btn mx-none" data-u="${ui}" data-d="${esc(d)}" aria-label="${esc(label)}: no access" title="No access">·</button></td>`;
+    const tags = [];
+    if (c.partial) tags.push('some objects');
+    if (c.ddl && c.level !== 'owner') tags.push('+DDL');
+    if (c.access && c.level !== 'owner') tags.push('+access');
+    const title = `${label}: ${LEVEL_LABELS[c.level]}${c.partial ? ' (only ' + c.objects.join(', ') + ')' : ''}`;
+    return `<td class="mx"><button type="button" class="mx-btn lv-${c.level}${c.partial ? ' partial' : ''}" data-u="${ui}" data-d="${esc(d)}" title="${esc(title)}" aria-label="${esc(title)}">
+      <span class="l">${LEVEL_LABELS[c.level]}</span>${tags.length ? `<span class="t">${esc(tags.join(' '))}</span>` : ''}</button></td>`;
+  };
+  const sysCell = (u, ui) => u.system.privileges.length
+    ? `<td class="mx-clu"><button type="button" class="mx-btn${u.system.level === 'full' ? ' lv-owner' : ''}" data-u="${ui}" data-sys="1" title="System privileges">
+        <span class="l">${u.system.level ? esc(SYSTEM_LABELS[u.system.level]) : 'Basic'}</span><span class="t">${u.system.privileges.length} system priv.</span></button></td>`
+    : '<td class="mx-clu"></td>';
+  $('#mxWrap').innerHTML = `<table class="matrix"><thead><tr>
+      <th class="mx-user">User</th>
+      ${dbs.map((d) => `<th title="${esc(d)}">${esc(d)}</th>`).join('')}
+      <th class="mx-cl" title="System privileges for the whole database">System</th>
+    </tr></thead><tbody>
+    ${users.map((u) => {
+      const ui = m.users.indexOf(u);
+      const name = u.isPublic
+        ? '<div class="name">PUBLIC</div><div class="sub">every account gets this</div>'
+        : `<div class="name">${esc(u.user)}${isMe(u.user) ? ' <span class="chip noclose admin">you</span>' : ''}</div><div class="sub">${esc(String(u.status).toLowerCase())}${u.oracleMaintained ? ' · oracle' : ''}</div>`;
+      return `<tr${u.isPublic ? ' class="pub-row"' : ''}><th class="mx-user" scope="row" style="text-align:left;font-weight:400">${name}</th>
+        ${dbs.map((d) => cell(u, ui, d)).join('')}
+        ${sysCell(u, ui)}</tr>`;
+    }).join('')}
+    </tbody></table>`;
+}
+
+function scopeLabel(it, schema) {
+  if (it.kind === 'any') return 'All schemas (ANY privilege)';
+  if (it.kind === 'schema') return `Whole schema ${schema} (schema privilege)`;
+  if (it.kind === 'system') return 'System privilege';
+  return `${it.objType ? it.objType.toLowerCase() + ' ' : ''}${it.object}`;
+}
+
+// What to revoke for an item that is granted directly.
+function revokeSpecs(it, schema) {
+  if (it.kind === 'any' || it.kind === 'system') return it.privileges.map((p) => ({ kind: 'system', privilege: p }));
+  if (it.kind === 'schema') return it.privileges.map((p) => ({ kind: 'schema', schema, privilege: p }));
+  return [{ kind: 'object', schema, object: it.object, privileges: it.privileges }];
+}
+
+function sourcesHtml(u, sources, schema, actions) {
+  const who = u.isPublic ? 'PUBLIC' : u.user;
+  return sources.map((s) => {
+    let head, btn = '';
+    if (s.kind === 'owner') return `<div class="src"><div class="src-head"><span class="name">Owns the schema</span><span class="sub">${esc(who)} can do anything with its own objects</span></div></div>`;
+    if (s.kind === 'role') {
+      head = `<span class="name">${esc(s.role)}</span><span class="sub">role granted to ${esc(who)}${s.default ? '' : ' · not a default role (needs SET ROLE)'}${s.admin ? ' · with admin option' : ''}</span>`;
+      btn = `<button type="button" class="btn small danger" data-revoke="${actions.push([{ kind: 'role', role: s.role }]) - 1}">Remove the role from ${esc(who)}</button>`;
+    } else if (s.kind === 'public') {
+      head = '<span class="name">PUBLIC</span><span class="sub">granted to everyone – remove it in the PUBLIC row</span>';
+    } else {
+      head = `<span class="name">Granted directly</span><span class="sub">to ${esc(who)}</span>`;
+    }
+    const items = s.items.map((it) => {
+      const via = it.via.length ? ` <span class="via">via ${it.via.map(esc).join(' → ')}</span>` : '';
+      const flags = (it.grantable ? ' <span class="tag">grant option</span>' : '') + (it.admin ? ' <span class="tag">admin option</span>' : '');
+      const rm = s.kind === 'direct' ? `<button type="button" class="btn small" data-revoke="${actions.push(revokeSpecs(it, schema)) - 1}">Remove</button>` : '';
+      return `<li><b>${esc(scopeLabel(it, schema))}</b>: <span class="mono">${it.privileges.map(esc).join(', ')}</span>${flags}${via}${rm}</li>`;
+    }).join('');
+    const objs = s.kind === 'direct' ? s.items.filter((it) => it.kind === 'object').length : 0;
+    const all = objs > 1 ? `<div style="margin-top:6px"><button type="button" class="btn small danger" data-revoke="${actions.push([{ kind: 'object', schema, object: '*' }]) - 1}">Remove all ${objs} direct object grants in ${esc(schema)}</button></div>` : '';
+    const wide = s.items.some((it) => it.kind === 'any') ? '<div class="sub warn-txt" style="margin-top:4px">ANY privileges apply to every schema except Oracle\'s own dictionary.</div>' : '';
+    return `<div class="src"><div class="src-head">${head}<span class="grow"></span>${btn}</div>${wide}<ul>${items}</ul>${all}</div>`;
+  }).join('');
+}
+
+function openCellDialog({ title, desc, html, actions, grantee, preset }) {
+  const dlg = $('#dlgCell');
+  $('[data-title]', dlg).textContent = title;
+  $('[data-desc]', dlg).textContent = desc;
+  $('[data-sources]', dlg).innerHTML = html;
+  $('[data-sources]', dlg).onclick = async (e) => {
+    const i = e.target.dataset.revoke; if (i === undefined) return;
+    const specs = actions[+i];
+    dlg.close();
+    const ok = await askConfirm({
+      title: 'Remove access?',
+      text: `Are you sure you want to remove ${specs.map(grantText).join(', ')} from ${grantee}?`,
+      extra: [specs.some((s) => s.kind === 'role') ? 'The role may give access to other schemas too. That access disappears as well.' : '',
+        grantee === 'PUBLIC' ? 'PUBLIC means every account in the database.' : '', isMe(grantee) ? SELF_WARN : ''].filter(Boolean).join(' '),
+      okText: 'Remove access',
+    });
+    if (!ok) return dlg.showModal();
+    revoke(grantee, specs, `Removed from ${grantee}.`);
+  };
+  $('[data-grant]', dlg).onclick = () => { dlg.close(); openGrant(grantee, `${grantee === 'PUBLIC' ? 'PUBLIC (every account)' : 'User: ' + grantee}`, preset); };
+  showProdNote(dlg);
+  dlg.showModal();
+}
+
+// The same role (or direct grants, or PUBLIC) can give both object and ANY privileges: show it once.
+function mergeSources(list) {
+  const out = [];
+  for (const s of list) {
+    const m = s.kind !== 'owner' && out.find((x) => x.kind === s.kind && (x.role || '') === (s.role || ''));
+    if (m) m.items = [...m.items, ...s.items];
+    else out.push(s.items ? { ...s, items: [...s.items] } : s);
+  }
+  return out;
+}
+
+function openCell(ui, schema) {
+  const u = state.matrix.users[ui];
+  const who = u.isPublic ? 'PUBLIC' : u.user;
+  const c = u.cells[schema];
+  let desc;
+  if (!c || !c.level) desc = `${who} has no access to ${schema}.`;
+  else {
+    desc = `${who} ${LEVEL_TEXT[c.level]}`;
+    desc += c.partial ? `, but only in ${c.objects.join(', ')}.` : ` in all of ${schema}.`;
+    if (c.ddl && c.level !== 'owner') desc += ' Can also create, change or drop objects in the schema.';
+    if (c.access && c.level !== 'owner') desc += ' Can also grant access to others.';
+  }
+  const actions = [];
+  const sources = mergeSources([...((c && c.sources) || []), ...(c && c.wide ? u.wide.sources : [])]);
+  const html = sources.length ? '<div class="section-title">Comes from</div>' + sourcesHtml(u, sources, schema, actions) : '';
+  openCellDialog({ title: `${who} in ${schema}`, desc, html, actions, grantee: who, preset: { kind: 'object', schema } });
+}
+
+function openSystem(ui) {
+  const u = state.matrix.users[ui];
+  const who = u.isPublic ? 'PUBLIC' : u.user;
+  const s = u.system;
+  const desc = s.level ? `${who} ${SYSTEM_TEXT[s.level]}` : `${who} has ${s.privileges.length} system privilege(s), none of them powerful.`;
+  const actions = [];
+  openCellDialog({ title: `System privileges for ${who}`, desc, html: '<div class="section-title">Comes from</div>' + sourcesHtml(u, s.sources, '', actions), actions, grantee: who, preset: { kind: 'system' } });
+}
+
+$('#mxWrap').addEventListener('click', (e) => {
+  const b = e.target.closest('.mx-btn'); if (!b) return;
+  if (b.dataset.sys) openSystem(+b.dataset.u);
+  else openCell(+b.dataset.u, b.dataset.d);
+});
+['#mxSearch', '#mxFilter', '#mxDb', '#mxHideEmpty', '#mxShowOracle'].forEach((sel) => $(sel).addEventListener(sel === '#mxSearch' ? 'input' : 'change', renderMatrix));
+
+// ---------- Export ----------
+
+async function download(path, headers) {
+  const res = await fetch('/api' + path, { headers: { 'X-Requested-With': APP_HEADER, ...headers } });
+  if (res.status === 401) showAuth('login');
+  if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || `Error ${res.status}`); }
+  const blob = await res.blob();
+  const name = res.headers.get('X-Filename') || 'access-report.xlsx';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  return name;
+}
+
+$('#btnExport').addEventListener('click', async () => {
+  const dlg = $('#dlgExport');
+  $('[data-current]', dlg).textContent = currentConn()?.name || '';
+  $('[data-allcount]', dlg).textContent = `${state.connections.length} connections in one file, one sheet per connection`;
+  $('input[value=current]', dlg).checked = true;
+  const ok = await runDialog(dlg, async (f) => {
+    const btn = $('[data-okbtn]', dlg); const old = btn.textContent; btn.textContent = 'Creating report…';
+    try {
+      const name = f.scope.value === 'all'
+        ? await download('/report-all.xlsx')
+        : await download('/report.xlsx', { 'X-Connection': state.connId });
+      toast(`The report ${name} has been downloaded`);
+    } finally { btn.textContent = old; }
+  });
+  if (ok) loadAudit();
+});
+
+// ---------- Theme ----------
+
+function applyTheme(t) {
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  else delete document.documentElement.dataset.theme;
+  $$('[data-theme-set]').forEach((b) => b.classList.toggle('active', b.dataset.themeSet === (t || 'auto')));
+}
+$$('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
+  lsSet('theme', b.dataset.themeSet); applyTheme(b.dataset.themeSet);
+}));
+applyTheme(lsGet('theme') || 'auto');
+
+// ---------- Connections ----------
+
+async function loadConnections() {
+  state.connections = (await api('/connections')).connections;
+  const sel = $('#connSelect');
+  sel.innerHTML = state.connections.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  sel.hidden = !state.connections.length;
+}
+
+function selectConnection(id) {
+  const conn = state.connections.find((c) => c.id === id) || state.connections[0];
+  state.gen++;
+  state.connId = conn ? conn.id : null;
+  state.users = []; state.roles = []; state.me = ''; state.status = null; state.catalog = null; state.matrix = null; state.expanded = new Set();
+  $('#mxWrap').innerHTML = '<div class="empty">Loading…</div>'; $('#mxSummary').textContent = '';
+  $('#connSelect').value = state.connId || '';
+  if (conn) lsSet('connection', conn.id);
+
+  const badge = $('#envBadge');
+  badge.hidden = !conn;
+  if (conn) { badge.className = `env-badge env-${conn.env}`; badge.textContent = ENV_LABELS[conn.env] || conn.env; }
+  const prod = !!conn && conn.env === 'prod';
+  const wasProd = document.body.classList.contains('is-prod');
+  document.body.classList.toggle('is-prod', prod);
+  $('#prodBanner').hidden = !prod;
+  if (prod) {
+    $('#prodBanner').innerHTML = `⚠ Production <span class="pb-name">${esc(conn.name)}</span> ⚠<span class="pb-sub">Changes affect real users immediately. Double-check before you click.</span>`;
+    if (!wasProd) toast(`You are now working in PRODUCTION (${conn.name})`, true, 'prod-toast');
+  } else {
+    $$('.prod-toast').forEach((t) => t.remove());
+  }
+  // Browser tab: "PROD" in the title and a red icon, so it is visible even among other tabs.
+  document.title = prod ? `🔴 PROD · ${conn.name} · Oracle Access Admin` : (conn ? `${conn.name} · Oracle Access Admin` : 'Oracle Access Admin');
+  const color = prod ? '%23d92d20' : '%230f766e';
+  $('#favicon').href = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='${color}'/%3E%3C/svg%3E`;
+
+  // Without a connection only the Guide tab is shown.
+  $$('nav button').forEach((b) => { b.hidden = !conn && b.dataset.view !== 'guide'; });
+  let active = $('nav button.active')?.dataset.view || 'users';
+  if (!conn && active !== 'guide') {
+    $$('nav button').forEach((x) => x.classList.remove('active'));
+    active = 'none';
+  } else if (conn && !$('nav button.active')) {
+    $('nav button[data-view="users"]').classList.add('active'); active = 'users';
+  }
+  $('#view-noconn').hidden = !!conn || active === 'guide';
+  VIEWS.forEach((v) => { $('#view-' + v).hidden = v !== active || (!conn && v !== 'guide'); });
+  if (!conn) { $('#conn').textContent = ''; return; }
+
+  $('#usersBody').innerHTML = '<tr><td colspan="3" class="empty">Loading…</td></tr>';
+  $('#rolesList').innerHTML = '<div class="card empty">Loading…</div>';
+  loadStatus();
+  refreshAll();
+}
+
+$('#connSelect').addEventListener('change', (e) => selectConnection(e.target.value));
+
+function renderConnList() {
+  const box = $('#dlgConnections [data-list]');
+  box.innerHTML = state.connections.length ? state.connections.map((c) => `
+    <div class="conn-item" data-id="${esc(c.id)}">
+      ${envBadge(c.env)}
+      <div class="grow"><div class="name">${esc(c.name)}${c.id === state.connId ? ' <span class="sub">(selected)</span>' : ''}</div>
+        <div class="mono sub">${esc(c.user)} @ ${esc(c.connectString)}</div></div>
+      <button type="button" class="btn small" data-edit>Edit</button>
+      <button type="button" class="btn small danger" data-del>Delete</button>
+    </div>`).join('') : '<p class="sub">No connections yet.</p>';
+}
+
+$('#dlgConnections [data-list]').addEventListener('click', async (e) => {
+  const item = e.target.closest('.conn-item'); if (!item) return;
+  const c = state.connections.find((x) => x.id === item.dataset.id);
+  if (e.target.hasAttribute('data-edit')) {
+    await openConnEdit(c);
+  } else if (e.target.hasAttribute('data-del')) {
+    const dlgList = $('#dlgConnections');
+    dlgList.close();
+    const ok = await askConfirm({
+      title: 'Delete connection?',
+      text: `Are you sure you want to delete the connection "${c.name}"? Only the setting in the app is removed; the database and its users are not affected.`,
+      okText: 'Delete connection',
+    });
+    if (ok) {
+      try { await api(`/connections/${enc(c.id)}`, { method: 'DELETE' }); toast(`The connection ${c.name} has been deleted`); }
+      catch (err) { toast(err.message, true); }
+      await loadConnections();
+      if (c.id === state.connId) selectConnection(state.connections[0]?.id);
+    }
+    renderConnList(); dlgList.showModal();
+  }
+});
+
+async function openConnEdit(existing) {
+  const dlg = $('#dlgConnEdit'), f = $('form', dlg), result = $('[data-result]', dlg);
+  $('[data-title]', dlg).textContent = existing ? `Edit ${existing.name}` : 'New connection';
+  f.name.value = existing ? existing.name : '';
+  f.env.value = existing ? existing.env : 'test';
+  f.connectString.value = existing ? existing.connectString : '';
+  f.user.value = existing ? existing.user : '';
+  f.password.value = '';
+  f.password.required = !existing;
+  f.password.placeholder = existing ? 'Leave empty to keep the current password' : '';
+  result.textContent = ''; result.className = 'test-result';
+
+  const test = async () => {
+    result.className = 'test-result'; result.textContent = 'Testing…';
+    try {
+      const body = { connectString: f.connectString.value.trim(), user: f.user.value.trim(), password: f.password.value, id: existing?.id };
+      const r = await api('/connections/test', { method: 'POST', body });
+      let text = `The connection works. Signed in as ${r.user} in ${r.container || r.database}, Oracle ${r.version}.`;
+      if (r.container === 'CDB$ROOT') text += ' Note: this is the CDB root. Use the PDB\'s service to manage the users in a PDB.';
+      if (!r.canRead) text += ' But the account cannot read the DBA_ views: grant it SELECT_CATALOG_ROLE.';
+      else if (r.readOnly) text += ' The account can only read: the app will be read only.';
+      else if (r.missing.length) text += ` The account lacks ${r.missing.join(', ')}.`;
+      result.className = 'test-result ' + (r.canRead ? 'ok' : 'fail');
+      result.textContent = text;
+      return true;
+    } catch (err) {
+      result.className = 'test-result fail'; result.textContent = err.message; return false;
+    }
+  };
+  $('[data-test]', dlg).onclick = test;
+
+  let saved = null;
+  const ok = await runDialog(dlg, async (form) => {
+    const body = { name: form.name.value, env: form.env.value, connectString: form.connectString.value.trim(), user: form.user.value.trim(), password: form.password.value };
+    const changed = !existing || body.password || body.connectString !== existing.connectString || body.user !== existing.user;
+    if (changed && !(await test())) throw new Error('The connection does not work. Fix the details or test again.');
+    const r = existing
+      ? await api(`/connections/${enc(existing.id)}`, { method: 'PUT', body })
+      : await api('/connections', { method: 'POST', body });
+    saved = r.connection;
+  });
+  if (!ok) return false;
+  toast(existing ? 'The connection has been saved' : `The connection ${saved.name} has been added`);
+  await loadConnections();
+  if (!existing || existing.id === state.connId) selectConnection(saved.id);
+  else $('#connSelect').value = state.connId;
+  renderConnList();
+  return true;
+}
+
+async function openConnections() {
+  await loadConnections().catch((e) => toast(e.message, true));
+  $('#connSelect').value = state.connId || '';
+  renderConnList();
+  $('#dlgConnections').showModal();
+}
+$('#btnConnections').addEventListener('click', openConnections);
+$$('[data-addconn]').forEach((b) => b.addEventListener('click', () => openConnEdit()));
+
+// ---------- Sign-in ----------
+
+const ROLE_LABELS = { admin: 'Admin', operator: 'Operator', viewer: 'Viewer' };
+
+function showAuth(mode) {
+  $('#authScreen').hidden = false;
+  [['login', '#loginForm'], ['setup', '#setupForm'], ['change', '#forceForm']].forEach(([m, sel]) => { $(sel).hidden = m !== mode; });
+  $$('#authScreen [data-err]').forEach((e) => { e.textContent = ''; });
+  $$('dialog[open]').forEach((d) => d.close());
+  const first = $(mode === 'login' ? '#liUser' : mode === 'setup' ? '#suCode' : '#fcCur');
+  setTimeout(() => first && first.focus(), 0);
+}
+
+function applyUser(me) {
+  state.auth = me;
+  const u = me.user;
+  document.body.classList.remove('role-admin', 'role-operator', 'role-viewer');
+  document.body.classList.add(`role-${u.role}`);
+  const btn = $('#btnUser');
+  btn.hidden = !me.authEnabled;
+  btn.innerHTML = `${esc(u.username)} <span class="role-tag">${esc(ROLE_LABELS[u.role] || u.role)}</span>`;
+}
+
+async function boot() {
+  let me;
+  try { me = await api('/auth/me', { quiet: true }); }
+  catch (e) { $('#conn').textContent = e.message; return; }
+  if (me.needsSetup) return showAuth('setup');
+  if (!me.user) return showAuth('login');
+  if (me.user.mustChangePassword) { applyUser(me); return showAuth('change'); }
+  $('#authScreen').hidden = true;
+  applyUser(me);
+  try { await loadConnections(); }
+  catch (e) { $('#conn').textContent = e.message; return; }
+  selectConnection(lsGet('connection'));
+}
+
+function authSubmit(form, fn) {
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('[data-err]', form), btn = $('button[type=submit]', form);
+    err.textContent = ''; btn.disabled = true;
+    try { await fn(form); await boot(); }
+    catch (ex) { err.textContent = ex.message; }
+    finally { btn.disabled = false; }
+  });
+}
+
+authSubmit($('#loginForm'), async (f) => {
+  await api('/auth/login', { method: 'POST', body: { username: f.username.value, password: f.password.value }, quiet: true });
+  f.password.value = '';
+});
+authSubmit($('#setupForm'), async (f) => {
+  if (f.password.value !== f.password2.value) throw new Error('The passwords do not match.');
+  await api('/auth/setup', { method: 'POST', body: { code: f.code.value, username: f.username.value, password: f.password.value }, quiet: true });
+  toast('Welcome! Your admin account is created.');
+});
+authSubmit($('#forceForm'), async (f) => {
+  if (f.password.value !== f.password2.value) throw new Error('The passwords do not match.');
+  await api('/auth/password', { method: 'POST', body: { current: f.current.value, password: f.password.value }, quiet: true });
+  f.reset();
+  toast('Your password has been changed.');
+});
+
+async function logout() {
+  try { await api('/auth/logout', { method: 'POST', quiet: true }); } catch {}
+  location.reload();
+}
+$$('[data-logout]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); logout(); }));
+
+$('#btnUser').addEventListener('click', async () => {
+  const dlg = $('#dlgAccount'), f = $('form', dlg), u = state.auth.user;
+  $('[data-desc]', dlg).textContent = `Signed in as ${u.username} (${ROLE_LABELS[u.role] || u.role}).`;
+  f.current.value = ''; f.password.value = ''; f.password2.value = '';
+  await runDialog(dlg, async (form) => {
+    if (!form.current.value || !form.password.value) throw new Error('Fill in your current and new password.');
+    if (form.password.value !== form.password2.value) throw new Error('The passwords do not match.');
+    await api('/auth/password', { method: 'POST', body: { current: form.current.value, password: form.password.value } });
+    toast('Your password has been changed. Other sessions for your account were signed out.');
+  });
+});
+
+// ---------- App accounts (admin) ----------
+
+async function renderAppUsers() {
+  const { users } = await api('/app-users');
+  const me = state.auth.user.username.toLowerCase();
+  $('#appUsersBody').innerHTML = users.map((u) => `<tr data-au="${esc(u.username)}">
+    <td class="name">${esc(u.username)}${u.username.toLowerCase() === me ? ' <span class="chip noclose admin">you</span>' : ''}${u.mustChangePassword ? '<div class="sub">temporary password</div>' : ''}</td>
+    <td><select data-role>${['viewer', 'operator', 'admin'].map((r) => `<option value="${r}"${r === u.role ? ' selected' : ''}>${ROLE_LABELS[r]}</option>`).join('')}</select></td>
+    <td class="sub">${u.lastLoginAt ? esc(fmtWhen(u.lastLoginAt)) : 'never'}</td>
+    <td class="actions"><button type="button" class="btn small" data-reset>Reset password</button>
+      ${u.username.toLowerCase() === me ? '' : '<button type="button" class="btn small danger" data-remove>Delete</button>'}</td>
+  </tr>`).join('');
+}
+
+function showTempPassword(username, pw) {
+  $('#dlgAppUsers [data-temp]').innerHTML = `<div class="temp-pw"><span>Temporary password for <b>${esc(username)}</b>:</span>
+    <code>${esc(pw)}</code><button type="button" class="btn small" data-copytemp>Copy</button></div>
+    <p class="sub" style="margin-top:-4px">Shown only now. Send it securely; it must be changed at the first sign-in.</p>`;
+  $('#dlgAppUsers [data-copytemp]').onclick = async () => {
+    try { await navigator.clipboard.writeText(pw); toast('Password copied'); } catch { toast('Could not copy', true); }
+  };
+}
+
+$('#btnAppUsers').addEventListener('click', async () => {
+  $('#dlgAccount').close();
+  const dlg = $('#dlgAppUsers');
+  $('[data-temp]', dlg).innerHTML = '';
+  $('[name=newUser]', dlg).value = '';
+  try { await renderAppUsers(); } catch (e) { return toast(e.message, true); }
+  dlg.showModal();
+});
+
+$('#dlgAppUsers').addEventListener('click', async (e) => {
+  const dlg = $('#dlgAppUsers');
+  if (e.target.hasAttribute('data-add')) {
+    const username = $('[name=newUser]', dlg).value.trim(), role = $('[name=newRole]', dlg).value;
+    if (!username) return toast('Enter a username.', true);
+    try {
+      const r = await api('/app-users', { method: 'POST', body: { username, role } });
+      $('[name=newUser]', dlg).value = '';
+      showTempPassword(username, r.temporaryPassword);
+      await renderAppUsers();
+    } catch (err) { toast(err.message, true); }
+    return;
+  }
+  const tr = e.target.closest('tr[data-au]'); if (!tr) return;
+  const username = tr.dataset.au;
+  if (e.target.hasAttribute('data-reset')) {
+    dlg.close();
+    const ok = await askConfirm({ title: 'Reset password?', text: `Give ${username} a new temporary password? Their current password stops working and they are signed out.`, okText: 'Reset password' });
+    dlg.showModal();
+    if (!ok) return;
+    try { const r = await api(`/app-users/${enc(username)}`, { method: 'PUT', body: { resetPassword: true } }); showTempPassword(username, r.temporaryPassword); await renderAppUsers(); }
+    catch (err) { toast(err.message, true); }
+  } else if (e.target.hasAttribute('data-remove')) {
+    dlg.close();
+    const ok = await askConfirm({ title: 'Delete app account?', text: `Are you sure you want to delete the app account ${username}? They can no longer sign in to this app. Their Oracle accounts are not affected.`, okText: 'Delete account' });
+    dlg.showModal();
+    if (!ok) return;
+    try { await api(`/app-users/${enc(username)}`, { method: 'DELETE' }); toast(`${username} has been deleted`); await renderAppUsers(); }
+    catch (err) { toast(err.message, true); }
+  }
+});
+$('#dlgAppUsers').addEventListener('change', async (e) => {
+  if (!e.target.matches('[data-role]')) return;
+  const username = e.target.closest('tr[data-au]').dataset.au;
+  try { await api(`/app-users/${enc(username)}`, { method: 'PUT', body: { role: e.target.value } }); toast(`${username} is now ${ROLE_LABELS[e.target.value]}`); }
+  catch (err) { toast(err.message, true); }
+  renderAppUsers().catch(() => {});
+});
+
+boot();
+</script>
+</body>
+</html>

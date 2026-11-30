@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: oracle-access-admin
+spec:
+  selector:
+    app: oracle-access-admin
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

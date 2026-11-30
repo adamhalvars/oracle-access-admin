@@ -1,0 +1,40 @@
+{
+  "name": "oracle-access-admin",
+  "version": "1.0.0",
+  "description": "Web UI for managing Oracle users, roles and privileges, with an access matrix, Excel reports and an audit log",
+  "license": "MIT",
+  "author": "Adam Halvars",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adamhalvars/oracle-access-admin.git"
+  },
+  "keywords": [
+    "oracle",
+    "oracle-database",
+    "access-control",
+    "rbac",
+    "grants",
+    "privileges",
+    "user-management",
+    "audit-log"
+  ],
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node -r ./test/fake-register.js server.js",
+    "test": "node --test test/app.test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "oracledb": "^26.0.0"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}
